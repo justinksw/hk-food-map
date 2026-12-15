@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>香港美食地圖 — 伊利沙伯醫院及全港覓食指南</title>
+  <meta name="description" content="以伊利沙伯醫院為中心、覆蓋全香港的馬卡龍手繪風互動美食地圖，輕鬆探索周邊及全港餐廳、港鐵站與主要街道。" />
+  <meta name="theme-color" content="#F6EFE2" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='15' fill='%23FAD2DC' stroke='%23FFFFFF' stroke-width='2'/%3E%3Cpath d='M-8 1H8c-.6 6-3.8 8.5-8 8.5S-7.4 7-8 1z' fill='%23FFFDF9' stroke='%236E3B3B' stroke-width='1.8'/%3E%3Cpath d='M-5-2.5Q-2.5-6.5 0-2.5T5-2.5' fill='none' stroke='%23E06D85' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- 引入圓體、黑體與宋體明體，清楚區分醫院、餐廳、港鐵站與街道四層標籤層次 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@500;700;900&family=Noto+Serif+HK:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main id="map-app" class="map-app">
+    <!-- 細緻紙張肌理疊層 -->
+    <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+    <!-- 全港手繪卡通 SVG 互動地圖（支援滑鼠滾輪／拖曳、手機雙指縮放／單指平移，不設縮放按鈕） -->
+    <svg id="hk-map" class="hk-map-svg" role="application" aria-label="香港美食互動地圖">
+      <defs>
+        <!-- 溫暖奶油米色手繪紙張陸地紋理 -->
+        <pattern id="paperLandPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+          <rect width="64" height="64" fill="#FCF7EC" />
+          <circle cx="14" cy="18" r="1.1" fill="#EFE2CE" opacity="0.55" />
+          <circle cx="46" cy="12" r="0.9" fill="#F2D7D5" opacity="0.45" />
+          <circle cx="32" cy="42" r="1.2" fill="#E8DEC8" opacity="0.5" />
+          <circle cx="54" cy="50" r="1.0" fill="#DCEEE2" opacity="0.45" />
+          <circle cx="10" cy="52" r="0.85" fill="#EAE0F5" opacity="0.45" />
+        </pattern>
+      </defs>
+
+      <!-- 相機變換群組：嚴格按繪製次序實現重疊優先級 (hospital > restaurant > MTR > street) -->
+      <g id="map-camera">
+        <g id="layer-sea-decor"></g>
+        <g id="layer-land"></g>
+        <g id="layer-roads"></g>
+        <g id="layer-streets" class="layer-streets"></g>
+        <g id="layer-mtr" class="layer-mtr"></g>
+        <g id="layer-restaurants" class="layer-restaurants"></g>
+        <g id="layer-hospital" class="layer-hospital"></g>
+      </g>
+    </svg>
+
+    <!-- 右下角「返回醫院」按鈕：保持目前縮放等級，將畫面重新置中至伊利沙伯醫院 -->
+    <button id="back-to-hospital-btn" class="back-hospital-btn" type="button" aria-label="返回伊利沙伯醫院">
+      <span class="btn-cross-badge" aria-hidden="true">
+        <svg width="12" height="12" viewBox="-6 -6 12 12">
+          <path d="M -1.5 -4.2 H 1.5 V -1.5 H 4.2 V 1.5 H 1.5 V 4.2 H -1.5 V 1.5 H -4.2 V -1.5 H -1.5 Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span>返回醫院</span>
+    </button>
+
+    <!-- 狀態提示訊息 -->
+    <div id="map-toast" class="map-toast" role="status" hidden></div>
+
+    <!-- 點擊餐廳圖示時彈出的小巧確認視窗 -->
+    <div id="restaurant-popup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popup-restaurant-name" aria-hidden="true">
+      <div class="popup-card">
+        <button id="popup-close-btn" class="popup-close-btn" type="button" aria-label="關閉視窗">×</button>
+        <div id="popup-icon-preview" class="popup-icon-preview" aria-hidden="true"></div>
+        <span id="popup-category-tag" class="popup-category-tag"></span>
+        <h2 id="popup-restaurant-name" class="popup-restaurant-name"></h2>
+        <p class="popup-question">要在 Google 地圖開啟這間餐廳嗎？</p>
+        <div class="popup-actions">
+          <button id="popup-no-btn" class="popup-btn popup-btn-no" type="button">否</button>
+          <a id="popup-yes-link" class="popup-btn popup-btn-yes" href="#" target="_blank" rel="noopener noreferrer">是</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/map-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

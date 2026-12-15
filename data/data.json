@@ -1,0 +1,70 @@
+{
+  "restaurants": [
+    {
+      "name": "沙嗲王 白咖喱公司 (THE FOREST分店)",
+      "x": 6434,
+      "y": 4986,
+      "category": "Others",
+      "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B2%99%E5%97%B2%E7%8E%8B%20%E7%99%BD%E5%92%96%E5%96%B1%E5%85%AC%E5%8F%B8%20THE%20FOREST%20%E6%97%BA%E8%A7%92%E5%A5%B6%E8%B7%AF%E8%87%A3%E8%A1%9717%E8%99%9F"
+    },
+    {
+      "name": "泰泰",
+      "x": 6414,
+      "y": 5304,
+      "category": "Thai",
+      "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B3%B0%E6%B3%B0%20%E4%BD%90%E6%95%A6%E5%BA%87%E5%88%A9%E9%87%91%E8%A1%9742%E8%99%9F"
+    }
+  ],
+  "mtrStations": [
+    {
+      "name": "太子",
+      "x": 6372,
+      "y": 4851
+    },
+    {
+      "name": "旺角",
+      "x": 6395,
+      "y": 4967
+    },
+    {
+      "name": "旺角東",
+      "x": 6461,
+      "y": 4907
+    },
+    {
+      "name": "油麻地",
+      "x": 6422,
+      "y": 5104
+    },
+    {
+      "name": "何文田",
+      "x": 6669,
+      "y": 5187
+    },
+    {
+      "name": "柯士甸",
+      "x": 6337,
+      "y": 5302
+    },
+    {
+      "name": "佐敦",
+      "x": 6442,
+      "y": 5289
+    },
+    {
+      "name": "尖沙咀",
+      "x": 6453,
+      "y": 5442
+    },
+    {
+      "name": "尖東",
+      "x": 6498,
+      "y": 5498
+    },
+    {
+      "name": "紅磡",
+      "x": 6646,
+      "y": 5331
+    }
+  ]
+}

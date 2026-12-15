@@ -1,0 +1,753 @@
+/* ==========================================================================
+   香港美食地圖 — 馬卡龍手繪紙本風格樣式表 (Vanilla CSS)
+   支援裝置：Desktop、iPhone、iPhone Duo（雙屏／摺疊屏／橫直向自適應）
+   ========================================================================== */
+
+:root {
+  /* 奶油米色紙張底色與水陸色調 */
+  --paper-bg: #F6EFE2;
+  --paper-sea-wash: #DDF0F8;
+  --paper-land: #FCF7EC;
+  --paper-land-stroke: #DECBB4;
+  --paper-land-inner-glow: #FFFDF8;
+
+  /* 馬卡龍色盤 (Macaron Pastel Palette) */
+  --macaron-pink: #FAD2DC;
+  --macaron-rose: #EE94AA;
+  --macaron-mint: #D4F0DC;
+  --macaron-mint-border: #9ED3AE;
+  --macaron-lavender: #EAE2FC;
+  --macaron-lavender-border: #BFAEE8;
+  --macaron-peach: #FCE0CA;
+  --macaron-peach-border: #EBB388;
+  --macaron-butter: #FFF3C4;
+  --macaron-sky: #CDE9F8;
+
+  /* 道路色彩 */
+  --road-white: #FFFFFF;
+  --road-casing: #E3D2BC;
+  --road-tunnel: #B9D8E8;
+
+  /* 四層標籤優先級專屬字體與配色 (hospital > restaurant > MTR > street) */
+  --font-rounded: "Zen Maru Gothic", "Noto Sans HK", "PingFang HK", "Hiragino Maru Gothic ProN", "Microsoft JhengHei", sans-serif;
+  --font-clean-sans: "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --font-street: "Noto Serif HK", "Songti TC", "Noto Sans HK", serif;
+
+  --hosp-label-bg: #FFF0F4;
+  --hosp-label-border: #EC97AD;
+  --hosp-label-text: #6E2438;
+
+  --rest-label-bg: #FFFDF7;
+  --rest-label-border: #E8B282;
+  --rest-label-text: #4A3127;
+
+  --mtr-label-bg: #F3EEFF;
+  --mtr-label-border: #C2B1EC;
+  --mtr-label-text: #453670;
+
+  --street-label-text: #567368;
+  --street-label-halo: #FFFDF9;
+
+  /* 介面陰影與動態縮放變數（由 JS 即時更新） */
+  --ui-shadow: 0 6px 20px rgba(108, 82, 67, 0.14), 0 2px 5px rgba(108, 82, 67, 0.08);
+  --road-arterial-w: 13px;
+  --road-arterial-case-w: 16.8px;
+  --road-primary-w: 11.5px;
+  --road-primary-case-w: 15px;
+  --road-local-w: 6.6px;
+  --road-local-case-w: 9.2px;
+  --land-stroke-w: 3.5px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--paper-bg);
+  font-family: var(--font-rounded);
+  color: var(--rest-label-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 主地圖舞台：奶油紙質底紋 */
+.map-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--paper-bg);
+  /* 柔和奶油海面水彩暈染 + 細緻手作紙張纖維質感 */
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(255, 252, 244, 0.7) 0%, transparent 52%),
+    radial-gradient(circle at 82% 78%, rgba(252, 232, 216, 0.35) 0%, transparent 48%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(165, 136, 108, 0.025) 0px,
+      rgba(165, 136, 108, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(165, 136, 108, 0.02) 0px,
+      rgba(165, 136, 108, 0.02) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+/* 紙張微粒濾鏡覆蓋層（不阻擋任何觸控或滑鼠操作） */
+.paper-grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(148, 118, 90, 0.16) 0.75px, transparent 0.75px);
+  background-size: 14px 14px;
+}
+
+/* 全螢幕互動 SVG 畫布 */
+.hk-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  background: linear-gradient(180deg, rgba(214, 238, 248, 0.46) 0%, rgba(224, 241, 248, 0.56) 100%);
+}
+
+.hk-map-svg.is-dragging {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+   SVG 底圖圖層樣式（海岸、公園、厚白圓角道路）
+   ========================================================================== */
+
+/* 海面小波浪裝飾 */
+.sea-wave {
+  fill: none;
+  stroke: rgba(132, 179, 204, 0.45);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* 陸地（溫潤奶油米色手繪紙張色塊） */
+.hk-land-shadow {
+  fill: rgba(180, 158, 132, 0.18);
+  transform: translate(5px, 7px);
+  pointer-events: none;
+}
+
+.hk-land {
+  fill: url(#paperLandPattern);
+  stroke: var(--paper-land-stroke);
+  stroke-width: var(--land-stroke-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* 馬卡龍薄荷綠公園與郊野綠地 */
+.hk-park {
+  fill: var(--macaron-mint);
+  fill-opacity: 0.72;
+  stroke: var(--macaron-mint-border);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* 地區背景水印文字（純視覺輔助，低對比柔和色） */
+.region-caption {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  fill: rgba(145, 122, 102, 0.34);
+  letter-spacing: 0.22em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.region-caption.is-water {
+  fill: rgba(102, 152, 180, 0.44);
+  letter-spacing: 0.28em;
+}
+
+/* 過海隧道／跨海大橋（柔和虛線管道） */
+.road-tunnel-casing {
+  fill: none;
+  stroke: rgba(145, 178, 198, 0.55);
+  stroke-width: var(--road-primary-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12 10;
+  pointer-events: none;
+}
+
+/* 厚白圓角道路外框（柔和暖沙色描邊突顯白色路面） */
+.road-casing {
+  fill: none;
+  stroke: var(--road-casing);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.road-casing.tier-arterial {
+  stroke-width: var(--road-arterial-case-w);
+}
+
+.road-casing.tier-primary {
+  stroke-width: var(--road-primary-case-w);
+}
+
+.road-casing.tier-local {
+  stroke-width: var(--road-local-case-w);
+}
+
+/* 厚白圓角道路本體 */
+.road-fill {
+  fill: none;
+  stroke: var(--road-white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.road-fill.tier-arterial {
+  stroke-width: var(--road-arterial-w);
+}
+
+.road-fill.tier-primary {
+  stroke-width: var(--road-primary-w);
+}
+
+.road-fill.tier-local {
+  stroke-width: var(--road-local-w);
+}
+
+/* ==========================================================================
+   四層標籤優先級設計 (hospital > restaurant > MTR > street)
+   ========================================================================== */
+
+/* 第 4 層（最低優先級）：主要街道名稱 — 襯線明體／雅緻青灰綠字配白邊 */
+.layer-streets {
+  pointer-events: none;
+}
+
+.street-label-text {
+  font-family: var(--font-street);
+  font-weight: 700;
+  font-size: 11.5px;
+  fill: var(--street-label-text);
+  stroke: var(--street-label-halo);
+  stroke-width: 3.8px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  letter-spacing: 0.1em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: opacity 0.22s ease;
+}
+
+.street-label-group.tier-local {
+  transition: opacity 0.22s ease;
+}
+
+.hk-map-svg.hide-local-streets .street-label-group.tier-local {
+  opacity: 0;
+}
+
+/* 第 3 層：港鐵站標記與薰衣草紫標籤（不可點擊） */
+.layer-mtr {
+  pointer-events: none;
+}
+
+.mtr-label-pill {
+  fill: var(--mtr-label-bg);
+  stroke: var(--mtr-label-border);
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 1.5px 3px rgba(84, 64, 128, 0.12));
+}
+
+.mtr-label-text {
+  font-family: var(--font-clean-sans);
+  font-weight: 700;
+  font-size: 11.5px;
+  fill: var(--mtr-label-text);
+  letter-spacing: 0.04em;
+  dominant-baseline: central;
+}
+
+/* 第 2 層：餐廳圓形可愛圖示與蜜桃奶油標籤（唯一可點擊元素！） */
+.layer-restaurants {
+  pointer-events: none;
+}
+
+.restaurant-marker {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+
+.restaurant-hit-area {
+  fill: transparent;
+}
+
+.restaurant-badge-wrap {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+  filter: drop-shadow(0 4px 8px rgba(102, 73, 56, 0.2));
+}
+
+.restaurant-marker:hover .restaurant-badge-wrap,
+.restaurant-marker:focus-visible .restaurant-badge-wrap,
+.restaurant-marker.is-selected .restaurant-badge-wrap {
+  transform: translateY(-2.5px) scale(1.09);
+  filter: drop-shadow(0 7px 14px rgba(102, 73, 56, 0.28));
+}
+
+.restaurant-marker:active .restaurant-badge-wrap {
+  transform: scale(0.96);
+}
+
+.restaurant-outer-ring {
+  stroke: #FFFFFF;
+  stroke-width: 4.4px;
+}
+
+.restaurant-inner-ring {
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+.restaurant-label-group {
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.restaurant-label-pill {
+  fill: var(--rest-label-bg);
+  stroke: var(--rest-label-border);
+  stroke-width: 1.8px;
+  filter: drop-shadow(0 2px 5px rgba(98, 69, 48, 0.15));
+}
+
+.restaurant-label-text {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 12.5px;
+  fill: var(--rest-label-text);
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* 縮放時餐廳名稱標籤自動縮小或隱藏；滑鼠移上 (hover) 時仍即時顯示名稱 */
+.hk-map-svg.rest-labels-shrunk .restaurant-label-group {
+  opacity: 0.85;
+  visibility: visible;
+}
+
+.hk-map-svg.rest-labels-hidden .restaurant-label-group {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hk-map-svg.rest-labels-hidden .restaurant-marker:hover .restaurant-label-group,
+.hk-map-svg.rest-labels-hidden .restaurant-marker.is-hovered .restaurant-label-group,
+.hk-map-svg.rest-labels-hidden .restaurant-marker:focus-visible .restaurant-label-group,
+.hk-map-svg.rest-labels-hidden .restaurant-marker.is-selected .restaurant-label-group,
+.hk-map-svg.rest-labels-shrunk .restaurant-marker:hover .restaurant-label-group,
+.hk-map-svg.rest-labels-shrunk .restaurant-marker.is-hovered .restaurant-label-group,
+.hk-map-svg.rest-labels-shrunk .restaurant-marker:focus-visible .restaurant-label-group {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 第 1 層（最高視覺優先級）：伊利沙伯醫院卡通標誌與玫瑰粉標籤（不可點擊，不阻擋餐廳） */
+.layer-hospital {
+  pointer-events: none;
+}
+
+.hospital-marker-visual {
+  filter: drop-shadow(0 6px 14px rgba(122, 74, 82, 0.22));
+}
+
+.hospital-label-pill {
+  fill: var(--hosp-label-bg);
+  stroke: var(--hosp-label-border);
+  stroke-width: 2.2px;
+  filter: drop-shadow(0 3px 6px rgba(126, 54, 74, 0.16));
+}
+
+.hospital-label-halo {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 4.6px;
+}
+
+.hospital-label-text {
+  font-family: var(--font-rounded);
+  font-weight: 900;
+  font-size: 14.5px;
+  fill: var(--hosp-label-text);
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ==========================================================================
+   浮動中文介面元件（頂部標題貼紙、「返回醫院」按鈕、Google 地圖確認視窗）
+   ========================================================================== */
+
+.floating-header {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: max(14px, env(safe-area-inset-left, 14px));
+  z-index: 10;
+  pointer-events: none;
+}
+
+.brand-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px 8px 11px;
+  background: rgba(255, 252, 245, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid #EAD7C2;
+  border-radius: 999px;
+  box-shadow: var(--ui-shadow);
+}
+
+.brand-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--macaron-pink);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 4px rgba(140, 82, 96, 0.16);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--font-rounded);
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #5C3D31;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+/* 「返回醫院」按鈕：保持目前縮放比例，平滑置中回伊利沙伯醫院 */
+.back-hospital-btn {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px 11px 14px;
+  font-family: var(--font-rounded);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--hosp-label-text);
+  background: #FFF4F7;
+  border: 2.2px solid var(--hosp-label-border);
+  outline: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  box-shadow: var(--ui-shadow);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back-hospital-btn:hover {
+  background: #FFE7EE;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(126, 54, 74, 0.2);
+}
+
+.back-hospital-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.back-hospital-btn:focus-visible {
+  outline: 3px solid #E56B8B;
+}
+
+.btn-cross-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FF8DA2;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   小巧清晰的餐廳 Google 地圖確認彈出視窗
+   ========================================================================== */
+
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(88, 68, 56, 0.24);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.popup-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-card {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  padding: 22px 20px 18px;
+  background: #FFFDF8;
+  border: 2.5px solid #EAD5BE;
+  border-radius: 24px;
+  box-shadow: 0 16px 38px rgba(88, 62, 46, 0.22), 0 3px 10px rgba(88, 62, 46, 0.1);
+  text-align: center;
+  transform: translateY(10px) scale(0.94);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.popup-backdrop.is-open .popup-card {
+  transform: translateY(0) scale(1);
+}
+
+.popup-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #F6EFE4;
+  color: #7D6254;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup-close-btn:hover {
+  background: #EDE0CE;
+  transform: scale(1.06);
+}
+
+.popup-icon-preview {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-category-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6B4E42;
+  background: var(--macaron-butter);
+  border: 1.5px solid #E6C97A;
+  border-radius: 999px;
+}
+
+.popup-restaurant-name {
+  font-family: var(--font-rounded);
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #462E24;
+  line-height: 1.38;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.popup-question {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #6E5448;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.popup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.popup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-family: var(--font-rounded);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup-btn:active {
+  transform: scale(0.96);
+}
+
+.popup-btn-no {
+  background: #F4EDE2;
+  color: #6B5347;
+  border: 1.8px solid #DFCEB9;
+}
+
+.popup-btn-no:hover {
+  background: #EAE0D0;
+}
+
+.popup-btn-yes {
+  background: #BDEAD0;
+  color: #26593C;
+  border: 1.8px solid #82C99F;
+  box-shadow: 0 3px 10px rgba(96, 178, 130, 0.24);
+}
+
+.popup-btn-yes:hover {
+  background: #ACE4C3;
+}
+
+/* 載入錯誤提示（純中文） */
+.map-toast {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 8px 16px;
+  background: #FFF3F5;
+  border: 1.8px solid #EB9EB0;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #782A3E;
+  box-shadow: var(--ui-shadow);
+}
+
+.map-toast[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   響應式微調：iPhone、iPhone Duo（窄屏／雙屏／橫屏短高度）
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  .brand-card {
+    padding: 6px 13px 6px 9px;
+    gap: 7px;
+  }
+
+  .brand-dot {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-title {
+    font-size: 0.92rem;
+  }
+
+  .back-hospital-btn {
+    padding: 10px 15px 10px 12px;
+    font-size: 0.9rem;
+    right: max(12px, env(safe-area-inset-right, 12px));
+    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  }
+
+  .popup-card {
+    max-width: 296px;
+    padding: 20px 16px 16px;
+  }
+}
+
+/* iPhone Duo 橫向或矮視窗模式自適應 */
+@media (max-height: 480px) {
+  .floating-header {
+    top: max(8px, env(safe-area-inset-top, 8px));
+    left: max(10px, env(safe-area-inset-left, 10px));
+  }
+
+  .brand-card {
+    padding: 5px 12px 5px 8px;
+  }
+
+  .back-hospital-btn {
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    padding: 8px 14px 8px 11px;
+    font-size: 0.88rem;
+  }
+
+  .popup-card {
+    padding: 16px 16px 14px;
+  }
+
+  .popup-icon-preview {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 4px;
+  }
+}
