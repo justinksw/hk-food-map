@@ -570,8 +570,8 @@
     svg.classList.toggle("hide-local-streets", zoomRatio < 0.64);
 
     // 3. 伊利沙伯醫院標誌：隨地圖比例縮放，縮小至遠景時套用精巧最小尺寸下限（避免遮擋鄰近佐敦餐廳）
-    const baseHospPx = isCompactScreen ? 74 : 86;
-    const minHospPx = 32;
+    const baseHospPx = isCompactScreen ? 96 : 114;
+    const minHospPx = 42;
     const hospScreenPx = Math.max(minHospPx, baseHospPx * zoomRatio);
     const hospBuildLocalScale = hospScreenPx / (108 * scale);
 
@@ -579,7 +579,7 @@
       dynamicNodes.hospitalBuildGroup.setAttribute("transform", `scale(${hospBuildLocalScale.toFixed(4)})`);
     }
     if (dynamicNodes.hospitalLabelGroup) {
-      const hospLabelScreenScale = clamp(0.65, Math.pow(zoomRatio, 0.28), 1.08);
+      const hospLabelScreenScale = clamp(0.7, Math.pow(zoomRatio, 0.3), 1.22);
       const hospLabelLocalScale = hospLabelScreenScale / scale;
       // 遠景縮小狀態下將醫院名稱膠囊移至建築上方京士柏留白處，避免遮擋下方佐敦與餐廳圖示
       const placeAbove = zoomRatio < 0.42;
@@ -593,12 +593,12 @@
     }
 
     // 4. 餐廳圓形圖示：隨地圖比例縮放，並套用最小尺寸下限 (視覺直徑 >= 46px，遠景仍清楚可點)
-    const baseRestPx = isCompactScreen ? 56 : 62;
-    const minRestPx = 42;
+    const baseRestPx = isCompactScreen ? 60 : 66;
+    const minRestPx = 46;
     const restScreenPx = Math.max(minRestPx, baseRestPx * zoomRatio);
     const restBadgeLocalScale = restScreenPx / (48 * scale);
 
-    const restLabelScreenScale = clamp(0.78, Math.pow(zoomRatio, 0.2), 1.08);
+    const restLabelScreenScale = clamp(0.84, Math.pow(zoomRatio, 0.22), 1.18);
     const restLabelLocalScale = restLabelScreenScale / scale;
     const restLabelDist = (restScreenPx * 0.5 + 14 * restLabelScreenScale) / scale;
 
@@ -613,14 +613,14 @@
     }
 
     // 5. 港鐵站標誌與名稱：全縮放層級皆清晰可見且不擠迫
-    const mtrScreenScale = clamp(0.5, Math.pow(zoomRatio, 0.28), 1.02);
+    const mtrScreenScale = clamp(0.62, Math.pow(zoomRatio, 0.32), 1.26);
     const mtrLocalScale = mtrScreenScale / scale;
     for (const m of dynamicNodes.mtrs) {
       m.scaleEl.setAttribute("transform", `scale(${mtrLocalScale.toFixed(4)})`);
     }
 
     // 6. 全港主要街道名稱：全縮放層級皆清晰可讀
-    const streetScreenScale = clamp(0.72, Math.pow(zoomRatio, 0.18), 1.05);
+    const streetScreenScale = clamp(0.85, Math.pow(zoomRatio, 0.2), 1.26);
     const streetLocalScale = streetScreenScale / scale;
     for (const st of dynamicNodes.streets) {
       st.scaleEl.setAttribute(
