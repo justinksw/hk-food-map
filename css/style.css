@@ -262,10 +262,10 @@ body {
 .street-label-text {
   font-family: var(--font-street);
   font-weight: 700;
-  font-size: 11.5px;
+  font-size: 10.2px;
   fill: var(--street-label-text);
   stroke: var(--street-label-halo);
-  stroke-width: 3.8px;
+  stroke-width: 3.2px;
   paint-order: stroke fill;
   stroke-linejoin: round;
   letter-spacing: 0.1em;
@@ -287,17 +287,21 @@ body {
   pointer-events: none;
 }
 
+.mtr-station-marker {
+  opacity: 0.68;
+}
+
 .mtr-label-pill {
-  fill: var(--mtr-label-bg);
+  fill: rgba(243, 238, 255, 0.62);
   stroke: var(--mtr-label-border);
-  stroke-width: 1.5px;
+  stroke-width: 1.2px;
   filter: drop-shadow(0 1.5px 3px rgba(84, 64, 128, 0.12));
 }
 
 .mtr-label-text {
   font-family: var(--font-clean-sans);
   font-weight: 700;
-  font-size: 11.5px;
+  font-size: 10.4px;
   fill: var(--mtr-label-text);
   letter-spacing: 0.04em;
   dominant-baseline: central;
@@ -350,16 +354,16 @@ body {
 }
 
 .restaurant-label-pill {
-  fill: var(--rest-label-bg);
+  fill: rgba(255, 253, 247, 0.65);
   stroke: var(--rest-label-border);
-  stroke-width: 1.8px;
+  stroke-width: 1.4px;
   filter: drop-shadow(0 2px 5px rgba(98, 69, 48, 0.15));
 }
 
 .restaurant-label-text {
   font-family: var(--font-rounded);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 11.2px;
   fill: var(--rest-label-text);
   letter-spacing: 0.02em;
   text-anchor: middle;
@@ -394,13 +398,14 @@ body {
 }
 
 .hospital-marker-visual {
+  opacity: 0.78;
   filter: drop-shadow(0 6px 14px rgba(122, 74, 82, 0.22));
 }
 
 .hospital-label-pill {
-  fill: var(--hosp-label-bg);
+  fill: rgba(255, 240, 244, 0.70);
   stroke: var(--hosp-label-border);
-  stroke-width: 2.2px;
+  stroke-width: 1.6px;
   filter: drop-shadow(0 3px 6px rgba(126, 54, 74, 0.16));
 }
 
@@ -412,8 +417,8 @@ body {
 
 .hospital-label-text {
   font-family: var(--font-rounded);
-  font-weight: 900;
-  font-size: 14.5px;
+  font-weight: 800;
+  font-size: 12.6px;
   fill: var(--hosp-label-text);
   letter-spacing: 0.06em;
   text-anchor: middle;
