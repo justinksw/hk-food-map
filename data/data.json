@@ -13,6 +13,20 @@
       "y": 5304,
       "category": "Thai",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B3%B0%E6%B3%B0%20%E4%BD%90%E6%95%A6%E5%BA%87%E5%88%A9%E9%87%91%E8%A1%9742%E8%99%9F"
+    },
+    {
+      "name": "Choi Kee Restaurant（旺角）",
+      "x": 6386,
+      "y": 5008,
+      "category": "Cha Chaan Teng",
+      "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E8%B2%A1%E8%A8%98%E8%8C%B6%E9%A4%90%E5%BB%B3%20%E6%97%BA%E8%A7%92%E7%A0%B5%E8%98%AD%E8%A1%97215%E8%99%9F%20%E9%A6%99%E6%B8%AF"
+    },
+    {
+      "name": "青椰（啓德體育園）",
+      "x": 6861,
+      "y": 4714,
+      "category": "Others",
+      "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E6%A4%B0%20%E5%95%9F%E5%BE%B7%E9%AB%94%E8%82%B2%E5%9C%92%20%E9%A6%99%E6%B8%AF"
     }
   ],
   "mtrStations": [

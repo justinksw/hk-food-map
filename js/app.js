@@ -592,9 +592,9 @@
       );
     }
 
-    // 4. 餐廳圓形圖示：隨地圖比例縮放，並套用最小點擊尺寸 (視覺直徑 >= 34px，觸控熱區 >= 45px)
-    const baseRestPx = isCompactScreen ? 46 : 52;
-    const minRestPx = 34;
+    // 4. 餐廳圓形圖示：隨地圖比例縮放，並套用最小尺寸下限 (視覺直徑 >= 46px，遠景仍清楚可點)
+    const baseRestPx = isCompactScreen ? 60 : 66;
+    const minRestPx = 46;
     const restScreenPx = Math.max(minRestPx, baseRestPx * zoomRatio);
     const restBadgeLocalScale = restScreenPx / (48 * scale);
 
