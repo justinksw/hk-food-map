@@ -113,10 +113,10 @@ window.MTR_ICON_SVG = `
 `;
 
 /**
- * 12 款馬卡龍色系圓形手繪餐廳分類圖示（附白色外框）
+ * 13 款手繪餐廳分類圖示（食物圖本身，無彩色圓形底）
  * Categories:
  * Café, Cha Chaan Teng, Japanese, Korean, Noodle, Dim Sum / Chinese,
- * Hotpot, Thai, Fast Food, Bakery & Dessert, Vegetarian / Healthy, Others
+ * Hotpot, Thai, Fast Food, Bakery & Dessert, Vegetarian / Healthy, Curry, Others
  */
 window.RESTAURANT_CATEGORIES = {
   "Café": {
@@ -300,6 +300,20 @@ window.RESTAURANT_CATEGORIES = {
       <circle cx="-3.1" cy="2.1" r="1" fill="#C98E70" />
       <!-- 清新小嫩葉 -->
       <path d="M 6 -3 C 11 -7 14 -3 11 1 C 8.5 3.5 6 0 6 -3 Z" fill="#8FE096" stroke="#5A4A42" stroke-width="1.5" />
+    `
+  },
+  "Curry": {
+    zh: "咖喱",
+    bg: "#F6D7A8",
+    border: "#D4924A",
+    svg: `
+      <!-- 咖喱飯：深碟、白飯與濃咖喱汁 -->
+      <path d="M -14 1.5 H 14 C 13 9.5 7.5 12.5 0 12.5 C -7.5 12.5 -13 9.5 -14 1.5 Z" fill="#FFF8EE" stroke="#6B4E46" stroke-width="1.8" stroke-linejoin="round" />
+      <ellipse cx="0" cy="1.2" rx="13.2" ry="5.2" fill="#E0892E" stroke="#6B4E46" stroke-width="1.6" />
+      <path d="M -8.5 1.4 C -8.2 -5.2 -2.2 -7.4 0.2 -3.2 C 1.2 -6.6 6.8 -5.4 7.4 -1.2 C 5.2 1.6 -5.6 2.4 -8.5 1.4 Z" fill="#FFF6E4" stroke="#6B4E46" stroke-width="1.4" stroke-linejoin="round" />
+      <circle cx="4.6" cy="2.6" r="1.7" fill="#C45C2A" />
+      <circle cx="-3.4" cy="3.1" r="1.4" fill="#F0C15A" />
+      <path d="M -5.2 -8.2 Q -6.6 -10.6 -4.6 -12.6 M 1.2 -8.6 Q -0.2 -11 1.8 -13" fill="none" stroke="#8C5E47" stroke-width="1.5" stroke-linecap="round" />
     `
   },
   "Others": {

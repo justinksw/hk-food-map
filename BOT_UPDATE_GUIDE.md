@@ -22,7 +22,7 @@ All dynamic restaurant and MTR data lives in a **single file**: `data/data.json`
 
 ## Step 2: Assign the Most Suitable Category
 
-Pick **exactly one** `category` string from the 12 supported categories below (case-sensitive match preferred):
+Pick **exactly one** `category` string from the 13 supported categories below (case-sensitive match preferred):
 
 | `category` value in JSON | UI Chinese Label | When to choose this category |
 | :--- | :--- | :--- |
@@ -37,7 +37,8 @@ Pick **exactly one** `category` string from the 12 supported categories below (c
 | `"Fast Food"` | 快餐 | Burgers, fried chicken chains, quick-service takeaway chains (McDonald's, KFC, Café de Coral, Fairwood, Mos Burger) |
 | `"Bakery & Dessert"` | 烘焙及甜品 | Bakeries, cake shops, Cantonese sweet soups (糖水舖), ice cream, waffles, bubble tea/dessert cafés |
 | `"Vegetarian / Healthy"` | 素食／健康餐 | Vegetarian/vegan restaurants, salad/poke bowls, low-GI/healthy meal boxes |
-| `"Others"` | 其他 | Southeast Asian / curry specialty (e.g. 白咖喱 / Malaysian / Indian / Vietnamese non-noodle), Western steakhouse, Italian, Mexican, fusion, or anything not covered above |
+| `"Curry"` | 咖喱 | Curry rice, curry specialty shops, Japanese curry, Hong Kong curry (咖喱 / 咖哩). Do not use this for an existing restaurant unless it is meant to be curry. |
+| `"Others"` | 其他 | Southeast Asian non-curry specialty (e.g. Malaysian / Indian / Vietnamese non-noodle), Western steakhouse, Italian, Mexican, fusion, or anything not covered above |
 
 ---
 
@@ -111,7 +112,7 @@ Append a JSON object to the `"restaurants"` array in `data/data.json` using this
 - [ ] Valid UTF-8 JSON syntax (no trailing commas!).
 - [ ] `name` is the Chinese display name shown on the map and popup.
 - [ ] `x` and `y` are integers preserving street/MTR/hospital visual relationships.
-- [ ] `category` matches one of the 12 exact category names in Step 2.
+- [ ] `category` matches one of the 13 exact category names in Step 2.
 - [ ] `googleMapsLink` starts with `https://` (direct Google Maps place link preferred, or search URL with Hong Kong context).
 
 *(Optional: To add a new MTR station later, append `{ "name": "銅鑼灣", "x": 6690, "y": 5840 }` to `"mtrStations"` in `data/data.json` using the same coordinate formula.)*

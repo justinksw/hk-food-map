@@ -116,6 +116,9 @@
       return { key: rawCat, ...categories[rawCat] };
     }
     const lower = String(rawCat || "").trim().toLowerCase();
+    if (lower === "咖喱" || lower === "咖哩") {
+      return { key: "Curry", ...categories["Curry"] };
+    }
     for (const [k, val] of Object.entries(categories)) {
       if (k.toLowerCase() === lower) {
         return { key: k, ...val };
@@ -445,10 +448,7 @@
       badgeScaleNode.innerHTML = `
         <circle class="restaurant-hit-area" cx="0" cy="0" r="32"></circle>
         <g class="restaurant-badge-wrap">
-          <circle cx="0" cy="2.5" r="24" fill="rgba(96, 68, 52, 0.16)"></circle>
-          <circle class="restaurant-outer-ring" cx="0" cy="0" r="24" fill="${cat.bg}"></circle>
-          <circle class="restaurant-inner-ring" cx="0" cy="0" r="21.2" stroke="${cat.border}"></circle>
-          ${cat.svg}
+          <g class="restaurant-food-art" transform="scale(1.7)">${cat.svg}</g>
         </g>
       `;
 
@@ -917,10 +917,7 @@
 
     popupIconPreview.innerHTML = `
       <svg width="54" height="54" viewBox="-28 -28 56 56" aria-hidden="true">
-        <circle cx="0" cy="2" r="24" fill="rgba(96, 68, 52, 0.14)"></circle>
-        <circle cx="0" cy="0" r="24" fill="${categoryInfo.bg}" stroke="#FFFFFF" stroke-width="4.2"></circle>
-        <circle cx="0" cy="0" r="21.2" fill="none" stroke="${categoryInfo.border}" stroke-width="1.5"></circle>
-        ${categoryInfo.svg}
+        <g transform="scale(1.7)">${categoryInfo.svg}</g>
       </svg>
     `;
 
