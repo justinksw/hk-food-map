@@ -595,7 +595,9 @@
     // 4. 餐廳圓形圖示：隨地圖比例縮放，並套用最小尺寸下限 (視覺直徑 >= 46px，遠景仍清楚可點)
     const baseRestPx = isCompactScreen ? 56 : 62;
     const minRestPx = 42;
-    const restScreenPx = Math.max(minRestPx, baseRestPx * zoomRatio);
+    const restScreenPx = zoomRatio > 1
+      ? baseRestPx * Math.pow(zoomRatio, 0.35)
+      : Math.max(minRestPx, baseRestPx * zoomRatio);
     const restBadgeLocalScale = restScreenPx / (48 * scale);
 
     const restLabelScreenScale = clamp(0.78, Math.pow(zoomRatio, 0.2), 1.08);
