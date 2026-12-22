@@ -51,6 +51,34 @@
   const popupRestaurantName = document.getElementById("popup-restaurant-name");
 
   const mapGeo = window.HK_MAP_DATA;
+
+  // 「道」專用手繪拉麵圖示（Celine 設計；只用於「道」，不新增分類）
+  const RAMEN_LOGO_SVG = `
+<!-- 手繪日式拉麵：白碗、湯面、叉燒、溏心蛋、紫菜，筷子斜插右上 -->
+<!-- 紫菜（後方左側，企起） -->
+<path d="M -12.6 -1.4 L -13.4 -10.8 Q -10.6 -11.8 -7.8 -10.6 L -7.2 -1.6 Z" fill="#4E5B52" stroke="#6B4E46" stroke-width="1.4" stroke-linejoin="round" />
+<!-- 溏心蛋 -->
+<ellipse cx="-3.4" cy="-4.4" rx="4.1" ry="3.7" fill="#FFFDF7" stroke="#6B4E46" stroke-width="1.3" />
+<circle cx="-3.2" cy="-4" r="1.8" fill="#F6B54A" stroke="#E39A2E" stroke-width="0.6" />
+<!-- 叉燒 -->
+<ellipse cx="4" cy="-3.8" rx="3.6" ry="2.7" transform="rotate(8 4 -3.8)" fill="#F2A58C" stroke="#6B4E46" stroke-width="1.3" />
+<path d="M 2 -4.2 Q 4 -3.2 6 -3.8" fill="none" stroke="#FFF1EA" stroke-width="1.1" stroke-linecap="round" />
+<!-- 湯面 -->
+<ellipse cx="0" cy="-0.6" rx="13.8" ry="3.6" fill="#F6DFA6" stroke="#6B4E46" stroke-width="1.6" />
+<!-- 麵條 -->
+<path d="M -10.6 0 Q -9.2 -1.4 -7.8 0 Q -6.4 1.4 -5 0 M -2.6 1 Q -1.2 2.2 0.2 1 Q 1.6 -0.2 3 1" fill="none" stroke="#EFB94A" stroke-width="1.2" stroke-linecap="round" />
+<!-- 蔥花 -->
+<circle cx="6.4" cy="0.9" r="0.85" fill="#86C785" />
+<circle cx="8.8" cy="0.2" r="0.85" fill="#86C785" />
+<!-- 碗身 -->
+<path d="M -13.8 0.2 C -13.2 7.6 -7.6 12 0 12 C 7.6 12 13.2 7.6 13.8 0.2 Z" fill="#FFFDF9" stroke="#6B4E46" stroke-width="1.8" stroke-linejoin="round" />
+<path d="M -11.4 4.6 Q -5.6 6.8 0 6.8 Q 5.6 6.8 11.4 4.6" fill="none" stroke="#F2A0AE" stroke-width="1.6" stroke-linecap="round" />
+<path d="M -4.6 12 H 4.6" stroke="#6B4E46" stroke-width="1.8" stroke-linecap="round" />
+<!-- 筷子：由湯面斜向上右伸出 -->
+<line x1="6.2" y1="-1.2" x2="14.6" y2="-10.6" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
+<line x1="8.4" y1="0" x2="16.6" y2="-9.2" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
+  `;
+  const isDao = (rest) => rest && rest.name === "道";
   const categories = window.RESTAURANT_CATEGORIES;
 
   // 相機狀態
@@ -448,7 +476,7 @@
       badgeScaleNode.innerHTML = `
         <circle class="restaurant-hit-area" cx="0" cy="0" r="32"></circle>
         <g class="restaurant-badge-wrap">
-          <g class="restaurant-food-art" transform="scale(1.7)">${cat.svg}</g>
+          <g class="restaurant-food-art" transform="scale(1.7)">${isDao(rest) ? RAMEN_LOGO_SVG : cat.svg}</g>
         </g>
       `;
 
@@ -508,7 +536,9 @@
         rootEl: root,
         badgeScaleEl: badgeScaleNode,
         labelGroupEl: labelGroup,
-        restY: rest.y
+        restY: rest.y,
+        rest,
+        cat
       });
 
       dynamicNodes.pillMeasurers.push(() => {
@@ -636,6 +666,246 @@
     for (const rc of dynamicNodes.regionCaptions) {
       rc.el.setAttribute("font-size", regionFontPx.toFixed(1));
     }
+
+    updateClusterCallouts(restScreenPx);
+  }
+
+
+  /* ========================================================================
+     旺角擠在一起的 5 間餐廳：真實位置圓點 + 引線 + 右側卡片欄（Direction A）
+     - 圓點留在 data.json 儲存的真實座標；只有圖示與名稱移到右側卡片
+     - 卡片與引線隨平移／縮放跟隨圓點
+     - 放大到 5 個圖示互不重疊（任兩個真實位置距離 >= 圖示直徑 + 6px）時，恢復原本圖示
+     ======================================================================== */
+  const CLUSTER_NAMES = ["沙嗲王 白咖喱公司 (THE FOREST分店)", "道", "Choi Kee Restaurant（旺角）", "牛牛", "Ann MaMa Thai Restaurant"];
+  const CALLOUT_RM = 20; // 卡片右邊框與視窗右緣的距離
+  let calloutLayer = null;
+  let calloutLines = null;
+  let calloutCards = null; // [{ d, nm, ic, item }]
+  let calloutBuiltFor = "";
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function calloutNameHtml(name) {
+    return escHtml(name)
+      .replace(/公司 \(/, "公司<wbr> (")
+      .replace(/（[^）]*）/g, (m) => '<span class="nw">' + m + "</span>")
+      .replace(/ \([^)]*\)/g, (m) => '<wbr><span class="nw">' + m.trim() + "</span>");
+  }
+
+  function buildCallouts(cluster) {
+    if (!calloutLayer) {
+      calloutLayer = document.createElement("div");
+      calloutLayer.id = "cluster-callouts";
+      calloutLayer.className = "cluster-callouts";
+      calloutLayer.hidden = true;
+      calloutLines = createSvgEl("svg", { class: "cluster-callout-lines", "aria-hidden": "true" });
+      calloutLayer.appendChild(calloutLines);
+      document.getElementById("map-app").appendChild(calloutLayer);
+    }
+    const key = cluster.map((c) => c.rest.name).join("|");
+    if (calloutCards && calloutBuiltFor === key) return;
+    if (calloutCards) calloutCards.forEach((k) => k.d.remove());
+    calloutCards = cluster.map((item) => {
+      const d = document.createElement("div");
+      d.className = "cluster-card";
+      d.style.borderColor = item.cat.border;
+      d.setAttribute("role", "button");
+      d.setAttribute("tabindex", "0");
+      d.setAttribute("aria-label", item.rest.name + "（" + (isDao(item.rest) ? "拉麵" : item.cat.zh) + "）");
+      const ic = document.createElement("div");
+      ic.className = "ic";
+      const nm = document.createElement("div");
+      nm.className = "nm";
+      nm.innerHTML = calloutNameHtml(item.rest.name);
+      d.appendChild(ic);
+      d.appendChild(nm);
+      const open = () => openRestaurantPopup(item.rest, item.cat, item.rootEl);
+      d.addEventListener("click", open);
+      d.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+      calloutLayer.appendChild(d);
+      return { d, nm, ic, item };
+    });
+    calloutBuiltFor = key;
+  }
+
+  function hideCallouts(cluster) {
+    if (calloutLayer) calloutLayer.hidden = true;
+    cluster.forEach((c) => c.rootEl.classList.remove("is-called-out"));
+  }
+
+  function segmentsCross(p1, p2, p3, p4) {
+    const o = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const d1 = o(p3, p4, p1), d2 = o(p3, p4, p2), d3 = o(p1, p2, p3), d4 = o(p1, p2, p4);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  }
+
+  function permutations(a) {
+    if (a.length <= 1) return [a];
+    const out = [];
+    a.forEach((v, i) => {
+      permutations(a.slice(0, i).concat(a.slice(i + 1))).forEach((p) => out.push([v].concat(p)));
+    });
+    return out;
+  }
+
+  function updateClusterCallouts(restScreenPx) {
+    const all = dynamicNodes.restaurants;
+    if (!all.length) return;
+    const cluster = CLUSTER_NAMES.map((n) => all.find((it) => it.rest.name === n)).filter(Boolean);
+    if (cluster.length < 2) {
+      if (calloutLayer) calloutLayer.hidden = true;
+      return;
+    }
+    const { vw, vh, camX, camY, scale } = state;
+    const tx = vw / 2 - camX * scale;
+    const ty = vh / 2 - camY * scale;
+    cluster.forEach((c) => {
+      c.p = { x: tx + c.rest.x * scale, y: ty + c.rest.y * scale };
+    });
+
+    // 任兩個圖示仍會重疊？
+    let overlapping = false;
+    for (let i = 0; i < cluster.length && !overlapping; i++) {
+      for (let j = i + 1; j < cluster.length; j++) {
+        if (Math.hypot(cluster[i].p.x - cluster[j].p.x, cluster[i].p.y - cluster[j].p.y) < restScreenPx + 6) {
+          overlapping = true;
+          break;
+        }
+      }
+    }
+    if (!overlapping) {
+      hideCallouts(cluster);
+      return;
+    }
+
+    buildCallouts(cluster);
+    const cards = calloutCards;
+    const n = cards.length;
+    const phone = vw < 600;
+    const narrow = vw <= 340;
+    const sz = narrow ? 30 : phone ? 38 : 46;
+    const gap = narrow ? 3 : phone ? 4 : 8;
+    const maxDotX = Math.max(...cluster.map((c) => c.p.x));
+    const minDotY = Math.min(...cluster.map((c) => c.p.y));
+
+    cards.forEach((k) => {
+      k.ic.style.width = sz + "px";
+      k.ic.style.height = sz + "px";
+      const art = isDao(k.item.rest) ? RAMEN_LOGO_SVG : k.item.cat.svg;
+      const want = '<svg width="' + sz + '" height="' + sz + '" viewBox="-17 -17 34 34"><g transform="scale(1.2)">' + art + "</g></svg>";
+      if (k.ic.dataset.sz !== String(sz)) {
+        k.ic.innerHTML = want;
+        k.ic.dataset.sz = String(sz);
+      }
+      k.nm.style.fontSize = (narrow ? 12 : phone ? 12.5 : 13) + "px";
+      k.d.classList.toggle("wrap", phone);
+      k.nm.style.width = "";
+      k.d.style.width = "";
+      k.d.style.height = "";
+    });
+    calloutLayer.hidden = false;
+
+    let x0;
+    let cardW;
+    if (narrow) {
+      x0 = maxDotX + 8.6;
+      cardW = vw - CALLOUT_RM - 148;
+    } else if (phone) {
+      x0 = maxDotX + 16;
+      cardW = vw - CALLOUT_RM - maxDotX - 16;
+    } else {
+      x0 = maxDotX + 70;
+      cardW = 0;
+    }
+    if (phone) {
+      cards.forEach((k) => {
+        k.d.style.width = cardW + "px";
+        k.nm.style.width = Math.max(40, cardW - sz - (narrow ? 3 : 4) - (narrow ? 10 : 15) - 3.2) + "px";
+      });
+    } else {
+      cards.forEach((k) => { k.d.style.width = "max-content"; });
+      const uw = Math.ceil(Math.max(...cards.map((k) => k.d.getBoundingClientRect().width)));
+      cards.forEach((k) => { k.d.style.width = uw + "px"; });
+      cardW = uw;
+    }
+    const hs = cards.map((k) => Math.max(44, narrow ? 44 : k.d.getBoundingClientRect().height));
+    cards.forEach((k, i) => { k.d.style.height = hs[i] + "px"; });
+    const totalH = hs.reduce((a, b) => a + b, 0) + gap * (n - 1);
+
+    let y0 = narrow ? minDotY - 44.6 : phone ? minDotY - 58 : minDotY - 63;
+    // 跟隨平移：欄位保持在視窗內（上下左右留邊）
+    y0 = clamp(8, y0, Math.max(8, vh - 8 - totalH));
+    if (!narrow && phone) x0 = Math.min(x0, vw - CALLOUT_RM - cardW);
+    if (!phone) x0 = Math.min(x0, vw - CALLOUT_RM - cardW);
+    x0 = Math.max(8, x0);
+
+    // 卡片次序 + 引線接點：選取引線交叉最少的組合（5! 次序 × 3^5 接點）
+    const idx = cards.map((_, i) => i);
+    const fr = [0.2, 0.5, 0.8];
+    let best = null;
+    for (const pm of permutations(idx)) {
+      const rr = {};
+      let y = y0;
+      pm.forEach((ci) => {
+        rr[ci] = { top: y, bottom: y + hs[ci] };
+        y += hs[ci] + gap;
+      });
+      const slotY = (ci, f) => {
+        const top = rr[ci].top + 12;
+        const bot = rr[ci].bottom - 12;
+        return top + (bot - top) * f;
+      };
+      let bestS = null;
+      const pick = new Array(n);
+      const rec = (k) => {
+        if (k === n) {
+          let c = 0;
+          for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            if (segmentsCross(cards[i].item.p, pick[i], cards[j].item.p, pick[j])) c++;
+          }
+          const cost = pick.reduce((s, p, i) => s + Math.abs(p.y - cards[i].item.p.y), 0) * 0.001;
+          if (!bestS || c < bestS.n || (c === bestS.n && cost < bestS.cost)) bestS = { n: c, cost, pick: pick.map((p) => p) };
+          return;
+        }
+        for (const f of fr) {
+          pick[k] = { x: x0, y: slotY(k, f) };
+          rec(k + 1);
+        }
+      };
+      rec(0);
+      const rank = pm.reduce((s, ci, k) => s + Math.abs(k - ci), 0);
+      if (!best || bestS.n < best.n || (bestS.n === best.n && rank < best.rank)) best = { n: bestS.n, rank, pm, slots: bestS.acc || bestS.pick, rr };
+    }
+
+    while (calloutLines.firstChild) calloutLines.removeChild(calloutLines.firstChild);
+    const report = [];
+    best.pm.forEach((ci, k) => {
+      const card = cards[ci];
+      const top = best.rr[ci].top;
+      card.d.style.left = x0 + "px";
+      card.d.style.top = top + "px";
+      const slot = best.slots[ci];
+      const p = card.item.p;
+      const dx = slot.x - p.x, dy = slot.y - p.y, L = Math.hypot(dx, dy) || 1;
+      const sx = p.x + (dx / L) * 6.5, sy = p.y + (dy / L) * 6.5;
+      calloutLines.appendChild(createSvgEl("line", { x1: sx, y1: sy, x2: slot.x, y2: slot.y, stroke: "#FFFDF7", "stroke-width": 4.2, "stroke-linecap": "round", opacity: 0.9 }));
+      calloutLines.appendChild(createSvgEl("line", { x1: sx, y1: sy, x2: slot.x, y2: slot.y, stroke: "#6B4E46", "stroke-width": 1.6, "stroke-linecap": "round" }));
+      report.push({ name: card.item.rest.name, k });
+    });
+    cluster.forEach((c) => {
+      calloutLines.appendChild(createSvgEl("circle", { cx: c.p.x, cy: c.p.y, r: 6, fill: "#FFFDF7", stroke: "#6B4E46", "stroke-width": 1.8 }));
+      calloutLines.appendChild(createSvgEl("circle", { cx: c.p.x, cy: c.p.y, r: 3.2, fill: c.cat.border }));
+      c.rootEl.classList.add("is-called-out");
+    });
+    calloutLayer.dataset.crossings = String(best.n);
   }
 
   /* ========================================================================
@@ -913,13 +1183,13 @@
     }
 
     popupRestaurantName.textContent = restaurant.name;
-    popupCategoryTag.textContent = categoryInfo.zh;
+    popupCategoryTag.textContent = isDao(restaurant) ? "拉麵" : categoryInfo.zh;
     popupCategoryTag.style.backgroundColor = categoryInfo.bg;
     popupCategoryTag.style.borderColor = categoryInfo.border;
 
     popupIconPreview.innerHTML = `
       <svg width="54" height="54" viewBox="-28 -28 56 56" aria-hidden="true">
-        <g transform="scale(1.7)">${categoryInfo.svg}</g>
+        <g transform="scale(1.7)">${isDao(restaurant) ? RAMEN_LOGO_SVG : categoryInfo.svg}</g>
       </svg>
     `;
 
