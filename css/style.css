@@ -835,3 +835,35 @@ body {
     padding: 2px 10px 2px 5px;
   }
 }
+
+/* 擠迫時：旺角一組只顯示真實位置圓點（圖示與名稱隱藏），圓點仍可滑鼠移上／手指點選 */
+.restaurant-dot {
+  display: none;
+  pointer-events: none;
+}
+
+.restaurant-marker.is-dot .restaurant-dot {
+  display: inline;
+}
+
+.restaurant-marker.is-dot .restaurant-badge-wrap,
+.restaurant-marker.is-dot .restaurant-label-group {
+  visibility: hidden;
+}
+
+/* 圖示已分開但名稱會互相擠迫：隱藏名稱；滑鼠移上或鍵盤聚焦時仍顯示 */
+.restaurant-marker.is-name-crowded .restaurant-label-group {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.restaurant-marker.is-name-crowded:hover .restaurant-label-group,
+.restaurant-marker.is-name-crowded.is-hovered .restaurant-label-group,
+.restaurant-marker.is-name-crowded:focus-visible .restaurant-label-group {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cluster-card[hidden] {
+  display: none;
+}
