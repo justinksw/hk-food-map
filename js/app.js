@@ -764,7 +764,7 @@
       if (calloutLayer) calloutLayer.hidden = true;
       return;
     }
-    const { vw, vh, camX, camY, scale } = state;
+    const { vw, vh, camX, camY, scale, defaultScale } = state;
     const tx = vw / 2 - camX * scale;
     const ty = vh / 2 - camY * scale;
     cluster.forEach((c) => {
@@ -820,7 +820,9 @@
       cardW = vw - CALLOUT_RM - 148;
     } else if (phone) {
       x0 = maxDotX + 16;
-      cardW = vw - CALLOUT_RM - maxDotX - 16;
+      // 卡片闊度以預設視圖（置中醫院、預設縮放）的圓點位置計算，平移／縮放後保持不變
+      const refMaxDotX = vw / 2 + (Math.max(...cluster.map((c) => c.rest.x)) - mapGeo.hospital.x) * defaultScale;
+      cardW = vw - CALLOUT_RM - refMaxDotX - 16;
     } else {
       x0 = maxDotX + 70;
       cardW = 0;
@@ -843,8 +845,7 @@
     let y0 = narrow ? minDotY - 44.6 : phone ? minDotY - 58 : minDotY - 63;
     // 跟隨平移：欄位保持在視窗內（上下左右留邊）
     y0 = clamp(8, y0, Math.max(8, vh - 8 - totalH));
-    if (!narrow && phone) x0 = Math.min(x0, vw - CALLOUT_RM - cardW);
-    if (!phone) x0 = Math.min(x0, vw - CALLOUT_RM - cardW);
+    x0 = Math.min(x0, vw - CALLOUT_RM - cardW);
     x0 = Math.max(8, x0);
 
     // 卡片次序 + 引線接點：選取引線交叉最少的組合（5! 次序 × 3^5 接點）
