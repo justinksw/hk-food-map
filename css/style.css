@@ -757,100 +757,6 @@ body {
   }
 }
 
-/* 旺角擠在一起的餐廳：真實位置圓點 + 引線 + 右側卡片（Direction A） */
-.restaurant-marker.is-called-out {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.cluster-callouts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-}
-
-.cluster-callouts[hidden] {
-  display: none;
-}
-
-.cluster-callout-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.cluster-card {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  box-sizing: border-box;
-  padding: 3px 12px 3px 5px;
-  background: rgba(255, 253, 247, 0.96);
-  border: 1.6px solid #E6A97E;
-  border-radius: 999px;
-  box-shadow: 0 2px 5px rgba(98, 69, 48, 0.18);
-  pointer-events: auto;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cluster-card .ic {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cluster-card .nm {
-  font-family: var(--font-rounded);
-  font-weight: 700;
-  color: #4A3127;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-}
-
-.cluster-card.wrap .nm {
-  overflow-wrap: break-word;
-  word-break: normal;
-  line-break: strict;
-}
-
-.cluster-card .nw {
-  white-space: nowrap;
-}
-
-@media (max-width: 340px) {
-  .cluster-card {
-    padding: 3px 6px 3px 4px;
-    gap: 3px;
-  }
-}
-
-@media (min-width: 341px) and (max-width: 599px) {
-  .cluster-card {
-    padding: 2px 10px 2px 5px;
-  }
-}
-
-/* 擠迫時：旺角一組只顯示真實位置圓點（圖示與名稱隱藏），圓點仍可滑鼠移上／手指點選 */
-.restaurant-dot {
-  display: none;
-  pointer-events: none;
-}
-
-.restaurant-marker.is-dot .restaurant-dot {
-  display: inline;
-}
-
-.restaurant-marker.is-dot .restaurant-badge-wrap,
-.restaurant-marker.is-dot .restaurant-label-group {
-  visibility: hidden;
-}
-
 /* 圖示已分開但名稱會互相擠迫：隱藏名稱；滑鼠移上或鍵盤聚焦時仍顯示 */
 .restaurant-marker.is-name-crowded .restaurant-label-group {
   opacity: 0;
@@ -864,6 +770,45 @@ body {
   visibility: visible;
 }
 
-.cluster-card[hidden] {
+/* 左上角餐廳數量：透明背景，手寫小學生字體（Schoolbell） */
+.restaurant-counter {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top, 8px));
+  left: max(12px, env(safe-area-inset-left, 12px));
+  z-index: 5;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: "Schoolbell", "Zen Maru Gothic", cursive;
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  color: #6B4E46;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: rotate(-4deg);
+  text-shadow: 0 0 3px rgba(252, 247, 236, 0.9), 0 0 6px rgba(252, 247, 236, 0.8);
+}
+
+.restaurant-counter[hidden] {
   display: none;
+}
+
+@media (min-width: 900px) {
+  .restaurant-counter {
+    font-size: 52px;
+    top: 14px;
+    left: 20px;
+  }
+}
+
+/* 320px 窄螢幕預設視角下，左上角剛好是「太子」站名：數量移到站名右邊的空位，不遮住站名 */
+@media (max-width: 340px) {
+  .restaurant-counter {
+    left: 8px;
+    top: 1px;
+    font-size: 22px;
+  }
 }

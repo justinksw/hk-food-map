@@ -11,7 +11,7 @@
   <!-- 引入圓體、黑體與宋體明體，清楚區分醫院、餐廳、港鐵站與街道四層標籤層次 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@500;700;900&family=Noto+Serif+HK:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@500;700;900&family=Noto+Serif+HK:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&family=Schoolbell&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -45,6 +45,9 @@
         <g id="layer-hospital" class="layer-hospital"></g>
       </g>
     </svg>
+
+    <!-- 左上角餐廳數量：透明背景、手寫小學生字體，數字來自 data/data.json 的餐廳數目 -->
+    <div id="restaurant-counter" class="restaurant-counter" aria-live="polite" hidden></div>
 
     <!-- 右下角「返回醫院」按鈕：保持目前縮放等級，將畫面重新置中至伊利沙伯醫院 -->
     <button id="back-to-hospital-btn" class="back-hospital-btn" type="button" aria-label="返回伊利沙伯醫院">
