@@ -475,7 +475,6 @@
       const badgeScaleNode = createSvgEl("g", { class: "rest-badge-scale" });
       badgeScaleNode.innerHTML = `
         <circle class="restaurant-hit-area" cx="0" cy="0" r="32"></circle>
-        <g class="restaurant-dot" aria-hidden="true"><circle r="6" fill="#FFFDF7" stroke="#6B4E46" stroke-width="1.8" /><circle r="3.2" fill="${cat.border}" /></g>
         <g class="restaurant-badge-wrap">
           <g class="restaurant-food-art" transform="scale(1.7)">${isDao(rest) ? RAMEN_LOGO_SVG : cat.svg}</g>
         </g>
@@ -525,8 +524,7 @@
       root.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          if (isCrowdedDot(root)) handleCrowdedTap(root);
-          else openRestaurantPopup(rest, cat, root);
+          openRestaurantPopup(rest, cat, root);
         }
       });
 
@@ -536,7 +534,6 @@
       frag.appendChild(root);
       dynamicNodes.restaurants.push({
         rootEl: root,
-        dotEl: badgeScaleNode.querySelector(".restaurant-dot"),
         badgeScaleEl: badgeScaleNode,
         labelGroupEl: labelGroup,
         restY: rest.y,
@@ -638,9 +635,8 @@
     const restLabelDist = (restScreenPx * 0.5 + 14 * restLabelScreenScale) / scale;
 
     for (const item of dynamicNodes.restaurants) {
+      item.badgeScaleEl.dataset.baseScale = restBadgeLocalScale.toFixed(6);
       item.badgeScaleEl.setAttribute("transform", `scale(${restBadgeLocalScale.toFixed(4)})`);
-      // 圓點保持固定畫面大小（外圈半徑 6px），不隨圖示縮放
-      if (item.dotEl) item.dotEl.setAttribute("transform", `scale(${(1 / restBadgeLocalScale).toFixed(4)})`);
       const flipUpOnFarZoom = zoomRatio < 0.56 && item.restY < mapGeo.hospital.y;
       const offsetY = flipUpOnFarZoom ? -restLabelDist : restLabelDist;
       item.labelGroupEl.setAttribute(
@@ -672,139 +668,18 @@
       rc.el.setAttribute("font-size", regionFontPx.toFixed(1));
     }
 
-    updateClusterCallouts(restScreenPx);
+    updateLogoCrowding(restScreenPx);
   }
 
 
   /* ========================================================================
-     旺角擠在一起的 5 間餐廳：真實位置圓點 + 引線 + 右側卡片欄（Direction A）
-     - 圓點留在 data.json 儲存的真實座標；只有圖示與名稱移到右側卡片
-     - 卡片與引線隨平移／縮放跟隨圓點
-     - 放大到 5 個圖示互不重疊（任兩個真實位置距離 >= 圖示直徑 + 6px）時，恢復原本圖示
+     餐廳圖示直接顯示：擠迫時只把圖示畫小一點，中心仍留在 data.json 的真實座標
+     - 不移動、不向旁邊偏移、不分開圖示
+     - 名稱：會擠迫的名稱隱藏，放大令圖示分開後再顯示
      ======================================================================== */
-  const CLUSTER_NAMES = ["沙嗲王 白咖喱公司 (THE FOREST分店)", "道", "Choi Kee Restaurant（旺角）", "牛牛", "Ann MaMa Thai Restaurant"];
-  const CALLOUT_RM = 20; // 卡片右邊框與視窗右緣的距離
-  let calloutLayer = null;
-  let calloutLines = null;
-  let calloutCards = null; // [{ d, nm, ic, item }]
-  let calloutBuiltFor = "";
-  // 擠迫狀態：clusterCrowded = 5 個圖示仍會互相重疊（只顯示圓點）；hoverReveal / tapReveal = 目前顯示引線與卡片的那一間
-  let clusterCrowded = false;
-  let hoverReveal = null;
-  let tapReveal = null;
-  let revealKey = "";
-
-  function escHtml(t) {
-    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function calloutNameHtml(name) {
-    return escHtml(name)
-      .replace(/公司 \(/, "公司<wbr> (")
-      .replace(/（[^）]*）/g, (m) => '<span class="nw">' + m + "</span>")
-      .replace(/ \([^)]*\)/g, (m) => '<wbr><span class="nw">' + m.trim() + "</span>");
-  }
-
-  function buildCallouts(cluster) {
-    if (!calloutLayer) {
-      calloutLayer = document.createElement("div");
-      calloutLayer.id = "cluster-callouts";
-      calloutLayer.className = "cluster-callouts";
-      calloutLayer.hidden = true;
-      calloutLines = createSvgEl("svg", { class: "cluster-callout-lines", "aria-hidden": "true" });
-      calloutLayer.appendChild(calloutLines);
-      document.getElementById("map-app").appendChild(calloutLayer);
-    }
-    const key = cluster.map((c) => c.rest.name).join("|");
-    if (calloutCards && calloutBuiltFor === key) return;
-    if (calloutCards) calloutCards.forEach((k) => k.d.remove());
-    calloutCards = cluster.map((item) => {
-      const d = document.createElement("div");
-      d.className = "cluster-card";
-      d.style.borderColor = item.cat.border;
-      d.setAttribute("role", "button");
-      d.setAttribute("tabindex", "0");
-      d.setAttribute("aria-label", item.rest.name + "（" + (isDao(item.rest) ? "拉麵" : item.cat.zh) + "）");
-      const ic = document.createElement("div");
-      ic.className = "ic";
-      const nm = document.createElement("div");
-      nm.className = "nm";
-      nm.innerHTML = calloutNameHtml(item.rest.name);
-      d.appendChild(ic);
-      d.appendChild(nm);
-      const open = () => openRestaurantPopup(item.rest, item.cat, item.rootEl);
-      d.addEventListener("click", open);
-      d.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse" && clusterCrowded && hoverReveal !== item.rootEl && !d.hidden) {
-          hoverReveal = item.rootEl;
-          scheduleRender();
-        }
-      });
-      d.addEventListener("pointerleave", (e) => {
-        if (e.pointerType !== "mouse" || hoverReveal !== item.rootEl) return;
-        const to = e.relatedTarget;
-        if (to && item.rootEl.contains(to)) return;
-        hoverReveal = null;
-        scheduleRender();
-      });
-      d.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
-      calloutLayer.appendChild(d);
-      return { d, nm, ic, item };
-    });
-    calloutBuiltFor = key;
-  }
-
-  function hideCallouts(cluster) {
-    if (calloutLayer) calloutLayer.hidden = true;
-    cluster.forEach((c) => c.rootEl.classList.remove("is-called-out", "is-dot"));
-  }
-
-  function isCrowdedDot(markerEl) {
-    return clusterCrowded && !!markerEl && markerEl.classList.contains("is-dot");
-  }
-
-  // 手指點一下圓點：顯示該圓點的引線與卡片；再點同一圓點（或點它的卡片）才開啟確認視窗
-  function handleCrowdedTap(markerEl, pointerType) {
-    if (pointerType === "mouse") {
-      const data = markerEl.__restaurantData;
-      openRestaurantPopup(data.rest, data.cat, markerEl);
-      return;
-    }
-    if (tapReveal === markerEl) {
-      tapReveal = null;
-      const data = markerEl.__restaurantData;
-      openRestaurantPopup(data.rest, data.cat, markerEl);
-    } else {
-      tapReveal = markerEl;
-    }
-    scheduleRender();
-  }
-
-  function nearestCrowdedDot(clientX, clientY) {
-    let best = null;
-    let bestD = Infinity;
-    for (const it of dynamicNodes.restaurants) {
-      if (!it.rootEl.classList.contains("is-dot") || !it.dotEl) continue;
-      const r = it.dotEl.getBoundingClientRect();
-      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
-      if (d < bestD) { bestD = d; best = it.rootEl; }
-    }
-    return best;
-  }
-
-  function clearTapReveal() {
-    if (!tapReveal) return;
-    tapReveal = null;
-    scheduleRender();
-  }
 
   // 名稱標籤會否擠迫：標籤框與其他餐廳的標籤框或圖示重疊，或與醫院標籤重疊
-  function updateCrowdedNames(skip) {
+  function updateCrowdedNames() {
     const items = dynamicNodes.restaurants;
     const box = (el) => {
       const r = el.getBoundingClientRect();
@@ -817,200 +692,39 @@
     const labels = items.map((it) => box(it.labelGroupEl));
     items.forEach((it, i) => {
       let crowded = false;
-      if (!skip.has(it)) {
         if (overlaps(labels[i], hosp, 2)) crowded = true;
         for (let j = 0; j < items.length && !crowded; j++) {
-          if (j === i || skip.has(items[j])) continue;
+          if (j === i) continue;
           if (overlaps(labels[i], labels[j], 2) || overlaps(labels[i], logos[j], 2)) crowded = true;
         }
-      }
       it.rootEl.classList.toggle("is-name-crowded", crowded);
     });
   }
 
-  function segmentsCross(p1, p2, p3, p4) {
-    const o = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    const d1 = o(p3, p4, p1), d2 = o(p3, p4, p2), d3 = o(p1, p2, p3), d4 = o(p1, p2, p4);
-    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
-  }
-
-  function permutations(a) {
-    if (a.length <= 1) return [a];
-    const out = [];
-    a.forEach((v, i) => {
-      permutations(a.slice(0, i).concat(a.slice(i + 1))).forEach((p) => out.push([v].concat(p)));
-    });
-    return out;
-  }
-
-  function updateClusterCallouts(restScreenPx) {
-    const all = dynamicNodes.restaurants;
-    if (!all.length) return;
-    const cluster = CLUSTER_NAMES.map((n) => all.find((it) => it.rest.name === n)).filter(Boolean);
-    if (cluster.length < 2) {
-      if (calloutLayer) calloutLayer.hidden = true;
-      return;
-    }
-    const { vw, vh, camX, camY, scale, defaultScale } = state;
-    const tx = vw / 2 - camX * scale;
-    const ty = vh / 2 - camY * scale;
-    cluster.forEach((c) => {
-      c.p = { x: tx + c.rest.x * scale, y: ty + c.rest.y * scale };
-    });
-
-    // 任兩個圖示仍會重疊？
-    let overlapping = false;
-    for (let i = 0; i < cluster.length && !overlapping; i++) {
-      for (let j = i + 1; j < cluster.length; j++) {
-        if (Math.hypot(cluster[i].p.x - cluster[j].p.x, cluster[i].p.y - cluster[j].p.y) < restScreenPx + 6) {
-          overlapping = true;
-          break;
-        }
-      }
-    }
-    clusterCrowded = overlapping;
-    if (!overlapping) {
-      hideCallouts(cluster);
-      hoverReveal = null;
-      tapReveal = null;
-      revealKey = "";
-      updateCrowdedNames(new Set());
-      return;
-    }
-
-    // 擠迫：只顯示真實位置圓點；只有滑鼠移上或手指點選的那一點才顯示引線與卡片
-    buildCallouts(cluster);
-    cluster.forEach((c) => {
-      c.rootEl.classList.remove("is-called-out");
-      c.rootEl.classList.add("is-dot");
-    });
-    const activeEl = hoverReveal || tapReveal;
-    const revealed = cluster.find((c) => c.rootEl === activeEl) || null;
-    calloutCards.forEach((k) => { k.d.hidden = k.item !== revealed; });
-    if (!revealed) {
-      calloutLayer.hidden = true;
-      revealKey = "";
-      updateCrowdedNames(new Set(cluster));
-      return;
-    }
-    const rk = revealed.rest.name + "|" + vw + "x" + vh;
-    if (rk === revealKey && !calloutLayer.hidden) {
-      positionRevealedCard(revealed, cluster);
-      updateCrowdedNames(new Set(cluster));
-      return;
-    }
-    revealKey = rk;
-    layoutRevealedCard(revealed, cluster);
-    updateCrowdedNames(new Set(cluster));
-  }
-
-  let revealedGeom = null; // { card, w, h, dx }
-
-  function layoutRevealedCard(revealed, cluster) {
-    const cards = calloutCards;
-    const { vw } = state;
-    const phone = vw < 600;
-    const narrow = vw <= 340;
-    const sz = narrow ? 30 : phone ? 38 : 46;
-
-    // 量度時先顯示全部卡片，沿用 Direction A 的卡片闊度
-    cards.forEach((k) => {
-      k.d.hidden = false;
-      k.ic.style.width = sz + "px";
-      k.ic.style.height = sz + "px";
-      const art = isDao(k.item.rest) ? RAMEN_LOGO_SVG : k.item.cat.svg;
-      const want = '<svg width="' + sz + '" height="' + sz + '" viewBox="-17 -17 34 34"><g transform="scale(1.2)">' + art + "</g></svg>";
-      if (k.ic.dataset.sz !== String(sz)) {
-        k.ic.innerHTML = want;
-        k.ic.dataset.sz = String(sz);
-      }
-      k.nm.style.fontSize = (narrow ? 12 : phone ? 12.5 : 13) + "px";
-      k.d.classList.toggle("wrap", phone);
-      k.nm.style.width = "";
-      k.d.style.width = "";
-      k.d.style.height = "";
-    });
-    calloutLayer.hidden = false;
-
-    let cardW;
-    if (narrow) {
-      cardW = vw - CALLOUT_RM - 148;
-    } else if (phone) {
-      // 卡片闊度以預設視圖（置中醫院、預設縮放）的圓點位置計算，平移／縮放後保持不變
-      const refMaxDotX = vw / 2 + (Math.max(...cluster.map((c) => c.rest.x)) - mapGeo.hospital.x) * state.defaultScale;
-      cardW = vw - CALLOUT_RM - refMaxDotX - 16;
-    } else {
-      cardW = 0;
-    }
-    if (phone) {
-      cards.forEach((k) => {
-        k.d.style.width = cardW + "px";
-        k.nm.style.width = Math.max(40, cardW - sz - (narrow ? 3 : 4) - (narrow ? 10 : 15) - 3.2) + "px";
+  function updateLogoCrowding(restScreenPx) {
+    const items = dynamicNodes.restaurants;
+    if (!items.length) return;
+    const { scale } = state;
+    // 每個圖示只按它與最近另一間餐廳的真實距離縮小；距離 >= 圖示直徑 + 6px 時保持原大小
+    const need = restScreenPx + 6;
+    const minFactor = 0.55;
+    items.forEach((it, i) => {
+      let nearest = Infinity;
+      items.forEach((o, j) => {
+        if (i === j) return;
+        nearest = Math.min(nearest, Math.hypot(o.rest.x - it.rest.x, o.rest.y - it.rest.y) * scale);
       });
-    } else {
-      cards.forEach((k) => { k.d.style.width = "max-content"; });
-      const uw = Math.ceil(Math.max(...cards.map((k) => k.d.getBoundingClientRect().width)));
-      cards.forEach((k) => { k.d.style.width = uw + "px"; });
-      cardW = uw;
-    }
-    const card = cards.find((k) => k.item === revealed);
-    const h = Math.max(44, card.d.getBoundingClientRect().height);
-    cards.forEach((k) => { k.d.hidden = k !== card; });
-    card.d.style.height = h + "px";
-    revealedGeom = { card, w: cardW, h, dx: narrow ? 8.6 : phone ? 16 : 70 };
-    positionRevealedCard(revealed, cluster);
+      const factor = nearest < need ? clamp(minFactor, nearest / need, 1) : 1;
+      it.crowdFactor = factor;
+      const badgeScale = Number(it.badgeScaleEl.dataset.baseScale || 1) * factor;
+      it.badgeScaleEl.setAttribute("transform", `scale(${badgeScale.toFixed(4)})`);
+    });
+    updateCrowdedNames();
+    // 名稱標籤位置有 0.22s 過渡：過渡完成後再量一次，避免用過渡中的位置判斷擠迫
+    clearTimeout(crowdedNamesTimer);
+    crowdedNamesTimer = setTimeout(updateCrowdedNames, 320);
   }
-
-  // 單張卡片：放在該圓點右側（右邊不夠位就放左側），整張卡片保持在畫面內
-  function positionRevealedCard(revealed, cluster) {
-    if (!revealedGeom) return;
-    const { vw, vh } = state;
-    const { card, w, h, dx } = revealedGeom;
-    const p = revealed.p;
-    // 卡片放在整組圓點的右邊（或左邊），不遮住任何圓點
-    const maxDotX = Math.max(...cluster.map((c) => c.p.x));
-    const minDotX = Math.min(...cluster.map((c) => c.p.x));
-    const minDotY = Math.min(...cluster.map((c) => c.p.y));
-    const maxDotY = Math.max(...cluster.map((c) => c.p.y));
-    let left = maxDotX + dx;
-    let side = "right";
-    let top = p.y - h / 2;
-    if (left + w > vw - CALLOUT_RM) {
-      const leftAlt = minDotX - dx - w;
-      if (leftAlt >= 8) {
-        left = leftAlt;
-        side = "left";
-      } else if (minDotY - dx - h >= 8) {
-        // 左右都放不下：放在整組圓點上方
-        left = clamp(8, p.x - w / 2, Math.max(8, vw - CALLOUT_RM - w));
-        top = minDotY - dx - h;
-        side = "above";
-      } else {
-        left = clamp(8, p.x - w / 2, Math.max(8, vw - CALLOUT_RM - w));
-        top = maxDotY + dx;
-        side = "below";
-      }
-    }
-    left = clamp(8, left, Math.max(8, vw - CALLOUT_RM - w));
-    top = clamp(8, top, Math.max(8, vh - 8 - h));
-    card.d.style.left = left + "px";
-    card.d.style.top = top + "px";
-
-    const slot = side === "right" ? { x: left, y: clamp(top + 10, p.y, top + h - 10) }
-      : side === "left" ? { x: left + w, y: clamp(top + 10, p.y, top + h - 10) }
-      : side === "above" ? { x: clamp(left + 10, p.x, left + w - 10), y: top + h }
-      : { x: clamp(left + 10, p.x, left + w - 10), y: top };
-    const ddx = slot.x - p.x, ddy = slot.y - p.y, L = Math.hypot(ddx, ddy) || 1;
-    const sx = p.x + (ddx / L) * 6.5, sy = p.y + (ddy / L) * 6.5;
-    while (calloutLines.firstChild) calloutLines.removeChild(calloutLines.firstChild);
-    if (L > 8) {
-      calloutLines.appendChild(createSvgEl("line", { x1: sx, y1: sy, x2: slot.x, y2: slot.y, stroke: "#FFFDF7", "stroke-width": 4.2, "stroke-linecap": "round", opacity: 0.9 }));
-      calloutLines.appendChild(createSvgEl("line", { x1: sx, y1: sy, x2: slot.x, y2: slot.y, stroke: "#6B4E46", "stroke-width": 1.6, "stroke-linecap": "round" }));
-    }
-    // 被選的圓點加一圈，方便對應卡片
-    calloutLines.appendChild(createSvgEl("circle", { cx: p.x, cy: p.y, r: 9, fill: "none", stroke: revealed.cat.border, "stroke-width": 2 }));
-    calloutLayer.hidden = false;
-  }
+  let crowdedNamesTimer = null;
 
   /* ========================================================================
      平滑縮放與「返回醫院」平移控制
@@ -1085,6 +799,23 @@
      滑鼠與多點觸控手勢處理（桌面滾輪／拖曳、iPhone & iPhone Duo 單指平移／雙指捏合）
      ======================================================================== */
 
+  // 擠在一起的圖示：回傳真實位置（螢幕座標）離點擊點最近的餐廳；圖示不重疊時等同原本點中的圖示
+  function nearestOverlappingMarker(clientX, clientY) {
+    const rect = svg.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const { vw, vh, camX, camY, scale } = state;
+    const tx = vw / 2 - camX * scale;
+    const ty = vh / 2 - camY * scale;
+    let best = null;
+    let bestD = Infinity;
+    for (const it of dynamicNodes.restaurants) {
+      const d = Math.hypot(px - (tx + it.rest.x * scale), py - (ty + it.rest.y * scale));
+      if (d < bestD) { bestD = d; best = it.rootEl; }
+    }
+    return best;
+  }
+
   function setupInteractions() {
     const activePointers = new Map();
     let gestureState = {
@@ -1126,24 +857,6 @@
       svg.addEventListener(evtName, (e) => e.preventDefault(), { passive: false });
     });
 
-    // 滑鼠移上擠迫圓點：只顯示最近那個圓點的引線與卡片；離開（而不是移去它的卡片）就收起
-    svg.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || !clusterCrowded || activePointers.size) return;
-      const markerEl = e.target.closest ? e.target.closest(".restaurant-marker") : null;
-      const near = markerEl && isCrowdedDot(markerEl) ? nearestCrowdedDot(e.clientX, e.clientY) : null;
-      if (near !== hoverReveal) {
-        hoverReveal = near;
-        scheduleRender();
-      }
-    });
-    svg.addEventListener("pointerleave", (e) => {
-      if (e.pointerType !== "mouse" || !hoverReveal) return;
-      const to = e.relatedTarget;
-      if (to && to.closest && to.closest(".cluster-card")) return;
-      hoverReveal = null;
-      scheduleRender();
-    });
-
     svg.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       stopPanAnimation();
@@ -1156,8 +869,8 @@
         gestureState.startX = pos.x;
         gestureState.startY = pos.y;
         gestureState.maxMove = 0;
-        // 圓點擠在一起時觸控範圍互相重疊：改揀離手指／滑鼠最近的圓點
-        if (markerEl && isCrowdedDot(markerEl)) markerEl = nearestCrowdedDot(e.clientX, e.clientY) || markerEl;
+        // 圖示擠在一起、觸控範圍互相重疊時：改揀真實位置離手指／滑鼠最近的餐廳
+        if (markerEl) markerEl = nearestOverlappingMarker(e.clientX, e.clientY) || markerEl;
         gestureState.downRestaurantEl = markerEl;
         gestureState.isDragging = false;
         gestureState.prevMidX = pos.x;
@@ -1252,20 +965,8 @@
       }
 
       if (wasSingleTap && tappedMarker && tappedMarker.__restaurantData) {
-        if (isCrowdedDot(tappedMarker)) {
-          handleCrowdedTap(tappedMarker, e.pointerType);
-        } else {
-          const { rest, cat } = tappedMarker.__restaurantData;
-          openRestaurantPopup(rest, cat, tappedMarker);
-        }
-      } else if (
-        activePointers.size === 0 &&
-        gestureState.maxMove <= 8 &&
-        !gestureState.downRestaurantEl &&
-        e.type === "pointerup"
-      ) {
-        // 點地圖其他位置：收起手指點選顯示的卡片
-        clearTapReveal();
+        const { rest, cat } = tappedMarker.__restaurantData;
+        openRestaurantPopup(rest, cat, tappedMarker);
       }
     }
 
@@ -1348,6 +1049,14 @@
      啟動流程
      ======================================================================== */
 
+  function updateRestaurantCounter(count) {
+    const el = document.getElementById("restaurant-counter");
+    if (!el) return;
+    el.textContent = String(count);
+    el.setAttribute("aria-label", "現有 " + count + " 間餐廳");
+    el.hidden = false;
+  }
+
   async function init() {
     renderBaseMap();
     updateViewportMetrics(false);
@@ -1369,6 +1078,7 @@
 
       renderMtrStations(stations);
       renderRestaurants(restaurants);
+      updateRestaurantCounter(restaurants.length);
       refineAllLabelPills();
       applyCameraTransform();
 
