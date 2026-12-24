@@ -4,7 +4,7 @@
       "name": "沙嗲王 白咖喱公司",
       "x": 6434,
       "y": 4986,
-      "category": "Others",
+      "category": "Curry",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B2%99%E5%97%B2%E7%8E%8B%20%E7%99%BD%E5%92%96%E5%96%B1%E5%85%AC%E5%8F%B8%20THE%20FOREST%20%E6%97%BA%E8%A7%92%E5%A5%B6%E8%B7%AF%E8%87%A3%E8%A1%9717%E8%99%9F"
     },
     {
@@ -25,7 +25,7 @@
       "name": "青椰",
       "x": 6861,
       "y": 4714,
-      "category": "Others",
+      "category": "越南菜",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E6%A4%B0%20%E5%95%9F%E5%BE%B7%E9%AB%94%E8%82%B2%E5%9C%92%20%E9%A6%99%E6%B8%AF"
     },
     {
@@ -46,14 +46,14 @@
       "name": "牛牛",
       "x": 6425,
       "y": 5007,
-      "category": "Fast Food",
+      "category": "Noodle",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E7%89%9B%E7%89%9B%20%E6%97%BA%E8%A7%92%E9%80%9A%E8%8F%9C%E8%A1%9735%E8%99%9F%E5%9C%B0%E8%88%96%20%E9%A6%99%E6%B8%AF"
     },
     {
       "name": "金西南",
       "x": 6438,
       "y": 5030,
-      "category": "Noodle",
+      "category": "米綫",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E9%87%91%E8%A5%BF%E5%8D%97%E7%B1%B3%E7%B7%9A%20%E6%97%BA%E8%A7%92%E8%8A%B1%E5%9C%92%E8%A1%973-5%E8%99%9F%E9%B4%BB%E5%A8%81%E5%A4%A7%E5%BB%882%E5%BA%A7%E5%9C%B0%E4%B8%8B9%E8%99%9F%E8%88%96%20%E9%A6%99%E6%B8%AF"
     }
   ],

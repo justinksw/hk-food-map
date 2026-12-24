@@ -113,10 +113,10 @@ window.MTR_ICON_SVG = `
 `;
 
 /**
- * 14 款手繪餐廳分類圖示（食物圖本身，無彩色圓形底）
+ * 16 款手繪餐廳分類圖示（食物圖本身，無彩色圓形底）
  * Categories:
  * Café, Cha Chaan Teng, Japanese, Korean, Noodle, Dim Sum / Chinese,
- * Hotpot, Thai, Fast Food, Bakery & Dessert, Vegetarian / Healthy, Curry, 拉麵, Others
+ * Hotpot, Thai, Fast Food, Bakery & Dessert, Vegetarian / Healthy, Curry, 拉麵, 越南菜, 米綫, Others
  */
 window.RESTAURANT_CATEGORIES = {
   "Café": {
@@ -346,6 +346,61 @@ window.RESTAURANT_CATEGORIES = {
     <line x1="8.4" y1="0" x2="16.6" y2="-9.2" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
     `
   },
+  "越南菜": {
+    zh: "越南菜",
+    bg: "#DDF3C8",
+    border: "#9CCB7E",
+    svg: `
+<!-- 越南菜：越南法包（bánh mì）斜放，頂部開口露出芫荽、醃蘿蔔甘筍同肉片 -->
+<g transform="translate(1.6 2.3)"><g transform="translate(-0.8 -1.2) rotate(-16) scale(0.86)">
+  <!-- 法包身 -->
+  <path d="M -16.5 1.2 Q -17.5 -3.6 -13.5 -5.2 L 12.5 -5.2 Q 16.5 -3.6 15.5 1.2 L 14.5 5.4 Q 13.5 8.2 10 8.2 L -11 8.2 Q -14.5 8.2 -15.5 5.4 Z" fill="#F2BC72" stroke="#6B4E46" stroke-width="1.98" stroke-linejoin="round" />
+  <!-- 頂部開口：麵包邊與餡料 -->
+  <path d="M -13.2 -5 Q -12.4 -10.6 -7.5 -11.2 L 7.5 -11.2 Q 12.2 -10.6 12.8 -5 Z" fill="#FFF6E2" stroke="#6B4E46" stroke-width="1.63" stroke-linejoin="round" />
+  <!-- 肉片 -->
+  <path d="M -10.5 -5.2 L 10 -5.2 L 10 -6.6 L -10.5 -6.6 Z" fill="#E39A86" />
+  <!-- 芫荽葉 -->
+  <path d="M -10 -6.6 Q -8.6 -11.6 -6.4 -7.4 Q -4.8 -12.2 -2.6 -7.6 Q -0.6 -12 1.6 -7.6 Q 3.6 -11.8 5.6 -7.4 Q 7.8 -11.2 9.6 -6.8 Z" fill="#7FC97F" stroke="#6B4E46" stroke-width="1.28" stroke-linejoin="round" />
+  <!-- 醃蘿蔔甘筍絲 -->
+  <path d="M -11.4 -5.4 L -6.2 -5.8" stroke="#F08A3C" stroke-width="1.74" stroke-linecap="round" />
+  <path d="M 3.4 -5.5 L 11 -5.4" stroke="#FFFDF7" stroke-width="1.63" stroke-linecap="round" />
+  <!-- 斜刀紋 -->
+  <path d="M -10 -0.2 L -7.5 4.4 M -3.5 -0.8 L -1 4.4 M 3 -0.8 L 5.5 4.4" stroke="#C9843A" stroke-width="1.51" stroke-linecap="round" />
+</g></g>
+    `
+  },
+  "米綫": {
+    zh: "米綫",
+    bg: "#D6EEF9",
+    border: "#8FC6E2",
+    svg: `
+<!-- 米綫：筷子由右上夾起一束幼米綫，幼綫彎彎垂落碗中；淺藍碗 -->
+<g fill="none" stroke="#C08F3E" stroke-width="2.25" stroke-linecap="round">
+  <path d="M 2.6 -11.6 C -2.4 -13.8 -9.0 -10.6 -10.2 -5.4 C -10.8 -2.4 -9.0 -1.2 -9.8 0.6" />
+  <path d="M 3.8 -10.2 C -0.2 -12.0 -5.8 -9.2 -7.0 -4.8 C -7.6 -2.2 -6.0 -1.2 -6.6 0.6" />
+  <path d="M 5.0 -8.8 C 2.0 -10.0 -2.2 -8.0 -3.4 -4.2 C -3.9 -2.0 -2.6 -1.0 -3.2 0.6" />
+  <path d="M 6.2 -7.4 C 4.2 -8.2 1.4 -6.6 0.4 -3.6 C -0.1 -1.8 1.0 -1.0 0.4 0.6" />
+  <path d="M 7.4 -6.0 C 6.2 -6.4 4.6 -5.4 3.8 -3.2 C 3.4 -1.6 4.3 -1.0 3.8 0.6" />
+</g>
+<g fill="none" stroke="#F6D98C" stroke-width="1.3" stroke-linecap="round">
+  <path d="M 2.6 -11.6 C -2.4 -13.8 -9.0 -10.6 -10.2 -5.4 C -10.8 -2.4 -9.0 -1.2 -9.8 0.6" />
+  <path d="M 3.8 -10.2 C -0.2 -12.0 -5.8 -9.2 -7.0 -4.8 C -7.6 -2.2 -6.0 -1.2 -6.6 0.6" />
+  <path d="M 5.0 -8.8 C 2.0 -10.0 -2.2 -8.0 -3.4 -4.2 C -3.9 -2.0 -2.6 -1.0 -3.2 0.6" />
+  <path d="M 6.2 -7.4 C 4.2 -8.2 1.4 -6.6 0.4 -3.6 C -0.1 -1.8 1.0 -1.0 0.4 0.6" />
+  <path d="M 7.4 -6.0 C 6.2 -6.4 4.6 -5.4 3.8 -3.2 C 3.4 -1.6 4.3 -1.0 3.8 0.6" />
+</g>
+<line x1="3.0" y1="-11.0" x2="13.2" y2="-15.6" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
+<line x1="6.6" y1="-6.4" x2="15.8" y2="-10.6" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
+<ellipse cx="0" cy="-0.6" rx="13.4" ry="3.6" fill="#F6DFA6" stroke="#6B4E46" stroke-width="1.6" />
+<g fill="none" stroke="#E0AE4C" stroke-width="1.2" stroke-linecap="round">
+  <path d="M -11.4 0.4 Q -9.8 -0.6 -8.2 0.4" /><path d="M 8.4 0.6 Q 10 -0.4 11.6 0.6" />
+</g>
+<circle cx="9.8" cy="-1.8" r="0.9" fill="#86C785" />
+<path d="M -13 0.2 H 13 C 12.2 8.8 6.8 12 0 12 C -6.8 12 -12.2 8.8 -13 0.2 Z" fill="#BFE0F2" stroke="#6B4E46" stroke-width="1.8" stroke-linejoin="round" />
+<path d="M -10 3.8 H 10" stroke="#F4FBFF" stroke-width="1.5" stroke-linecap="round" />
+<line x1="-5.5" y1="12" x2="5.5" y2="12" stroke="#6B4E46" stroke-width="1.8" stroke-linecap="round" />
+    `
+  },
   "Others": {
     zh: "其他",
     bg: "#D8E3FA",
@@ -373,7 +428,7 @@ window.HK_FALLBACK_DATA = {
       "name": "沙嗲王 白咖喱公司",
       "x": 6434,
       "y": 4986,
-      "category": "Others",
+      "category": "Curry",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B2%99%E5%97%B2%E7%8E%8B%20%E7%99%BD%E5%92%96%E5%96%B1%E5%85%AC%E5%8F%B8%20THE%20FOREST%20%E6%97%BA%E8%A7%92%E5%A5%B6%E8%B7%AF%E8%87%A3%E8%A1%9717%E8%99%9F"
     },
     {
