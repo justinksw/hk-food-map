@@ -52,33 +52,6 @@
 
   const mapGeo = window.HK_MAP_DATA;
 
-  // 「道」專用手繪拉麵圖示（Celine 設計；只用於「道」，不新增分類）
-  const RAMEN_LOGO_SVG = `
-<!-- 手繪日式拉麵：白碗、湯面、叉燒、溏心蛋、紫菜，筷子斜插右上 -->
-<!-- 紫菜（後方左側，企起） -->
-<path d="M -12.6 -1.4 L -13.4 -10.8 Q -10.6 -11.8 -7.8 -10.6 L -7.2 -1.6 Z" fill="#4E5B52" stroke="#6B4E46" stroke-width="1.4" stroke-linejoin="round" />
-<!-- 溏心蛋 -->
-<ellipse cx="-3.4" cy="-4.4" rx="4.1" ry="3.7" fill="#FFFDF7" stroke="#6B4E46" stroke-width="1.3" />
-<circle cx="-3.2" cy="-4" r="1.8" fill="#F6B54A" stroke="#E39A2E" stroke-width="0.6" />
-<!-- 叉燒 -->
-<ellipse cx="4" cy="-3.8" rx="3.6" ry="2.7" transform="rotate(8 4 -3.8)" fill="#F2A58C" stroke="#6B4E46" stroke-width="1.3" />
-<path d="M 2 -4.2 Q 4 -3.2 6 -3.8" fill="none" stroke="#FFF1EA" stroke-width="1.1" stroke-linecap="round" />
-<!-- 湯面 -->
-<ellipse cx="0" cy="-0.6" rx="13.8" ry="3.6" fill="#F6DFA6" stroke="#6B4E46" stroke-width="1.6" />
-<!-- 麵條 -->
-<path d="M -10.6 0 Q -9.2 -1.4 -7.8 0 Q -6.4 1.4 -5 0 M -2.6 1 Q -1.2 2.2 0.2 1 Q 1.6 -0.2 3 1" fill="none" stroke="#EFB94A" stroke-width="1.2" stroke-linecap="round" />
-<!-- 蔥花 -->
-<circle cx="6.4" cy="0.9" r="0.85" fill="#86C785" />
-<circle cx="8.8" cy="0.2" r="0.85" fill="#86C785" />
-<!-- 碗身 -->
-<path d="M -13.8 0.2 C -13.2 7.6 -7.6 12 0 12 C 7.6 12 13.2 7.6 13.8 0.2 Z" fill="#FFFDF9" stroke="#6B4E46" stroke-width="1.8" stroke-linejoin="round" />
-<path d="M -11.4 4.6 Q -5.6 6.8 0 6.8 Q 5.6 6.8 11.4 4.6" fill="none" stroke="#F2A0AE" stroke-width="1.6" stroke-linecap="round" />
-<path d="M -4.6 12 H 4.6" stroke="#6B4E46" stroke-width="1.8" stroke-linecap="round" />
-<!-- 筷子：由湯面斜向上右伸出 -->
-<line x1="6.2" y1="-1.2" x2="14.6" y2="-10.6" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
-<line x1="8.4" y1="0" x2="16.6" y2="-9.2" stroke="#8C5E47" stroke-width="1.7" stroke-linecap="round" />
-  `;
-  const isDao = (rest) => rest && rest.name === "道";
   const categories = window.RESTAURANT_CATEGORIES;
 
   // 相機狀態
@@ -476,7 +449,7 @@
       badgeScaleNode.innerHTML = `
         <circle class="restaurant-hit-area" cx="0" cy="0" r="32"></circle>
         <g class="restaurant-badge-wrap">
-          <g class="restaurant-food-art" transform="scale(1.7)">${isDao(rest) ? RAMEN_LOGO_SVG : cat.svg}</g>
+          <g class="restaurant-food-art" transform="scale(1.7)">${cat.svg}</g>
         </g>
       `;
 
@@ -1020,13 +993,13 @@
     }
 
     popupRestaurantName.textContent = restaurant.name;
-    popupCategoryTag.textContent = isDao(restaurant) ? "拉麵" : categoryInfo.zh;
+    popupCategoryTag.textContent = categoryInfo.zh;
     popupCategoryTag.style.backgroundColor = categoryInfo.bg;
     popupCategoryTag.style.borderColor = categoryInfo.border;
 
     popupIconPreview.innerHTML = `
       <svg width="54" height="54" viewBox="-28 -28 56 56" aria-hidden="true">
-        <g transform="scale(1.7)">${isDao(restaurant) ? RAMEN_LOGO_SVG : categoryInfo.svg}</g>
+        <g transform="scale(1.7)">${categoryInfo.svg}</g>
       </svg>
     `;
 
