@@ -1,7 +1,7 @@
 {
   "restaurants": [
     {
-      "name": "沙嗲王 白咖喱公司 (THE FOREST分店)",
+      "name": "沙嗲王 白咖喱公司",
       "x": 6434,
       "y": 4986,
       "category": "Others",
@@ -15,14 +15,14 @@
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E6%B3%B0%E6%B3%B0%20%E4%BD%90%E6%95%A6%E5%BA%87%E5%88%A9%E9%87%91%E8%A1%9742%E8%99%9F"
     },
     {
-      "name": "Choi Kee Restaurant（旺角）",
+      "name": "Choi Kee Restaurant",
       "x": 6467,
       "y": 5025,
       "category": "Cha Chaan Teng",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E8%B2%A1%E8%A8%98%E8%8C%B6%E9%A4%90%E5%BB%B3%20%E6%97%BA%E8%A7%92%E5%BB%A3%E8%8F%AF%E8%A1%973-13%E8%99%9F%20%E9%A6%99%E6%B8%AF"
     },
     {
-      "name": "青椰（啓德體育園）",
+      "name": "青椰",
       "x": 6861,
       "y": 4714,
       "category": "Others",
@@ -39,7 +39,7 @@
       "name": "道",
       "x": 6472,
       "y": 5000,
-      "category": "Japanese",
+      "category": "拉麵",
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E9%81%93%20%E6%97%BA%E8%A7%92%E7%99%BD%E5%B8%83%E8%A1%972-24%E8%99%9F%E8%97%9D%E8%88%88%E5%A4%A7%E5%BB%88%E5%9C%B0%E4%B8%8B9%E8%99%9F%E8%88%96%20%E9%A6%99%E6%B8%AF"
     },
     {
@@ -50,7 +50,7 @@
       "googleMapsLink": "https://www.google.com/maps/search/?api=1&query=%E7%89%9B%E7%89%9B%20%E6%97%BA%E8%A7%92%E9%80%9A%E8%8F%9C%E8%A1%9735%E8%99%9F%E5%9C%B0%E8%88%96%20%E9%A6%99%E6%B8%AF"
     },
     {
-      "name": "金西南（旺角）",
+      "name": "金西南",
       "x": 6438,
       "y": 5030,
       "category": "Noodle",
