@@ -69,6 +69,13 @@
       "y": 4975,
       "category": "Dim Sum / Chinese",
       "googleMapsLink": "https://maps.app.goo.gl/M5ioKb4weLEVC5fT6"
+    },
+    {
+      "name": "Eaton Food Hall",
+      "x": 6442,
+      "y": 5217,
+      "category": "Others",
+      "googleMapsLink": "https://maps.app.goo.gl/bSN8XF3UgWqEGmwc9"
     }
   ],
   "mtrStations": [
