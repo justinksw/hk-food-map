@@ -59,6 +59,28 @@
       <span>返回醫院</span>
     </button>
 
+
+    <!-- 右上角 Random select：只顯示骰子，沒有可見文字。右緣與「返回醫院」對齊 -->
+    <button id="random-select-btn" class="random-select-btn" type="button" aria-label="Random select">
+      <svg class="random-select-die" width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true" focusable="false">
+        <g class="random-select-die-face" transform="rotate(-8)">
+          <rect x="-11" y="-11" width="22" height="22" rx="5" fill="#FFFDF7" stroke="#6B4E46" stroke-width="1.7" stroke-linejoin="round"/>
+          <g fill="#6B4E46">
+            <circle cx="-5.2" cy="-5.2" r="1.9"/>
+            <circle cx="5.2" cy="-5.2" r="1.9"/>
+            <circle cx="0" cy="0" r="1.9"/>
+            <circle cx="-5.2" cy="5.2" r="1.9"/>
+            <circle cx="5.2" cy="5.2" r="1.9"/>
+          </g>
+        </g>
+        <g class="random-select-ticks" fill="none" stroke="#E39A86" stroke-width="1.8" stroke-linecap="round">
+          <path d="M -14.2 -6.5 L -15.4 -9.2"/>
+          <path d="M 14.2 6.5 L 15.4 9.2"/>
+        </g>
+      </svg>
+    </button>
+    <div id="random-select-live" class="random-select-live" aria-live="polite"></div>
+
     <!-- 狀態提示訊息 -->
     <div id="map-toast" class="map-toast" role="status" hidden></div>
 

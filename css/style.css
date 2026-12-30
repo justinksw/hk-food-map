@@ -814,3 +814,82 @@ body {
     font-size: 22px;
   }
 }
+
+/* 右上角 Random select：只顯示骰子的 48 × 48 圓形按鈕 */
+.random-select-btn {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 16px));
+  right: max(16px, env(safe-area-inset-right, 16px));
+  z-index: 12;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFF3C4;
+  border: 2.2px solid #A67C3D;
+  outline: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  box-shadow: var(--ui-shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease;
+}
+
+.random-select-btn:active,
+.random-select-btn.is-pressed {
+  transform: scale(0.96);
+}
+
+.random-select-btn:focus-visible {
+  outline: 3px solid #6B4E46;
+  outline-offset: 2px;
+}
+
+.random-select-die {
+  display: block;
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.random-select-die-face {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.random-select-ticks {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.random-select-btn.is-rolling .random-select-ticks {
+  opacity: 1;
+}
+
+.random-select-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 899px) {
+  .random-select-btn {
+    top: max(8px, env(safe-area-inset-top, 8px));
+  }
+}
+
+@media (max-width: 600px) {
+  .random-select-btn {
+    right: max(12px, env(safe-area-inset-right, 12px));
+  }
+}
