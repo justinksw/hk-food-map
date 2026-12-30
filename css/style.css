@@ -848,12 +848,25 @@ body {
   outline-offset: 2px;
 }
 
-.random-select-die {
+.random-select-die,
+.random-select-cube {
   display: block;
   width: 28px;
   height: 28px;
   overflow: visible;
   pointer-events: none;
+}
+
+.random-select-cube {
+  display: none;
+}
+
+.random-select-btn.is-cube .random-select-die {
+  display: none;
+}
+
+.random-select-btn.is-cube .random-select-cube {
+  display: block;
 }
 
 .random-select-die-face {
@@ -867,7 +880,7 @@ body {
 }
 
 .random-select-btn.is-rolling .random-select-ticks {
-  opacity: 1;
+  opacity: 0;
 }
 
 .random-select-live {
