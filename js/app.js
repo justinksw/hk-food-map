@@ -40,6 +40,8 @@
   const layerHospital = document.getElementById("layer-hospital");
 
   const backHospitalBtn = document.getElementById("back-to-hospital-btn");
+  const randomSelectBtn = document.getElementById("random-select-btn");
+  const randomSelectLive = document.getElementById("random-select-live");
   const toastEl = document.getElementById("map-toast");
 
   const popupBackdrop = document.getElementById("restaurant-popup");
@@ -833,6 +835,7 @@
     svg.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       stopPanAnimation();
+      if (randomSelect.active) randomSelect.pointerDown = true;
 
       const pos = getSvgRelativePos(e.clientX, e.clientY);
       activePointers.set(e.pointerId, pos);
@@ -850,6 +853,7 @@
         gestureState.prevMidY = pos.y;
       } else if (activePointers.size === 2) {
         // 進入雙指捏合縮放模式
+        cancelRandomSelect();
         gestureState.downRestaurantEl = null;
         const pts = Array.from(activePointers.values());
         gestureState.prevMidX = (pts[0].x + pts[1].x) / 2;
@@ -871,6 +875,7 @@
 
         if (!gestureState.isDragging && gestureState.maxMove > 5) {
           gestureState.isDragging = true;
+          cancelRandomSelect();
           svg.classList.add("is-dragging");
           try {
             svg.setPointerCapture(e.pointerId);
@@ -948,8 +953,15 @@
 
     // 「返回醫院」按鈕
     backHospitalBtn.addEventListener("click", () => {
+      cancelRandomSelect();
       recenterToHospital();
     });
+
+    if (randomSelectBtn) {
+      randomSelectBtn.addEventListener("click", () => {
+        startRandomSelect();
+      });
+    }
 
     // 彈出確認視窗關閉事件（點擊「否」、右上角「×」、點擊背景或按 Esc；點擊「是」開啟新分頁後亦自動收起）
     popupNoBtn.addEventListener("click", closeRestaurantPopup);
@@ -977,6 +989,208 @@
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", handleResize);
     }
+  }
+
+
+  /* ========================================================================
+     Random select：從 data.json 的全部餐廳中等機會抽出一間
+     ======================================================================== */
+
+  let randomSelectPool = [];
+  let lastRandomRestaurant = null;
+  const randomSelect = {
+    active: false,
+    locked: false,
+    token: 0,
+    timers: [],
+    panId: null,
+    pointerDown: false
+  };
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function clearRandomTimers() {
+    randomSelect.timers.forEach((id) => clearTimeout(id));
+    randomSelect.timers = [];
+    if (randomSelect.panId) {
+      cancelAnimationFrame(randomSelect.panId);
+      randomSelect.panId = null;
+    }
+  }
+
+  function dieFace() {
+    return randomSelectBtn ? randomSelectBtn.querySelector(".random-select-die-face") : null;
+  }
+
+  function resetDie() {
+    const face = dieFace();
+    if (face) {
+      face.style.transition = "none";
+      face.style.transform = "rotate(-8deg)";
+    }
+    if (randomSelectBtn) {
+      randomSelectBtn.classList.remove("is-pressed", "is-rolling");
+    }
+  }
+
+  function setRandomBusy(busy) {
+    randomSelect.locked = busy;
+    if (!randomSelectBtn) return;
+    if (busy) randomSelectBtn.setAttribute("aria-busy", "true");
+    else randomSelectBtn.removeAttribute("aria-busy");
+  }
+
+  function cancelRandomSelect() {
+    if (!randomSelect.active) return;
+    randomSelect.token += 1;
+    randomSelect.active = false;
+    clearRandomTimers();
+    resetDie();
+    setRandomBusy(false);
+  }
+
+  function releaseRandomLockIfPopupClosed() {
+    if (!popupBackdrop.classList.contains("is-open")) setRandomBusy(false);
+  }
+
+  function pickRandomRestaurant() {
+    const pool = randomSelectPool.filter(Boolean);
+    if (!pool.length) return null;
+    let choices = pool;
+    if (lastRandomRestaurant && pool.length > 1) {
+      choices = pool.filter((r) => r !== lastRandomRestaurant);
+      if (!choices.length) choices = pool;
+    }
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    lastRandomRestaurant = pick;
+    return pick;
+  }
+
+  function markerForRestaurant(restaurant) {
+    for (const item of dynamicNodes.restaurants) {
+      if (item.rootEl.__restaurantData && item.rootEl.__restaurantData.rest === restaurant) {
+        return item.rootEl;
+      }
+    }
+    return null;
+  }
+
+  function announceRandomResult(restaurant) {
+    if (!randomSelectLive) return;
+    randomSelectLive.textContent = "";
+    randomSelectLive.textContent = restaurant.name;
+  }
+
+  function finishRandomSelect(restaurant, token, withLift) {
+    if (token !== randomSelect.token || !randomSelect.active) return;
+    const marker = markerForRestaurant(restaurant);
+    const cat = marker && marker.__restaurantData ? marker.__restaurantData.cat : resolveCategory(restaurant.category);
+    if (withLift && marker) marker.classList.add("is-selected");
+    randomSelect.active = false;
+    openRestaurantPopup(restaurant, cat, marker);
+    announceRandomResult(restaurant);
+    resetDie();
+    setRandomBusy(true);
+  }
+
+  function panToRestaurant(restaurant, duration, token, done) {
+    const startX = state.camX;
+    const startY = state.camY;
+    const targetX = restaurant.x;
+    const targetY = restaurant.y;
+    if (Math.hypot(targetX - startX, targetY - startY) < 1 || duration <= 0) {
+      state.camX = targetX;
+      state.camY = targetY;
+      clampCameraBounds();
+      applyCameraTransform();
+      done();
+      return;
+    }
+    const startTime = performance.now();
+    function step(now) {
+      if (token !== randomSelect.token || !randomSelect.active) {
+        randomSelect.panId = null;
+        return;
+      }
+      const t = clamp(0, (now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      state.camX = startX + (targetX - startX) * ease;
+      state.camY = startY + (targetY - startY) * ease;
+      clampCameraBounds();
+      applyCameraTransform();
+      if (t < 1) {
+        randomSelect.panId = requestAnimationFrame(step);
+      } else {
+        randomSelect.panId = null;
+        done();
+      }
+    }
+    randomSelect.panId = requestAnimationFrame(step);
+  }
+
+  function startRandomSelect() {
+    if (!randomSelectBtn || randomSelect.locked || randomSelect.active) return;
+    if (popupBackdrop.classList.contains("is-open")) return;
+    const restaurant = pickRandomRestaurant();
+    if (!restaurant) return;
+
+    randomSelect.token += 1;
+    const token = randomSelect.token;
+    randomSelect.active = true;
+    setRandomBusy(true);
+    clearRandomTimers();
+
+    const reduced = prefersReducedMotion();
+    if (reduced) {
+      state.camX = restaurant.x;
+      state.camY = restaurant.y;
+      clampCameraBounds();
+      applyCameraTransform();
+      finishRandomSelect(restaurant, token, false);
+      return;
+    }
+
+    randomSelectBtn.classList.add("is-pressed");
+    const face = dieFace();
+    if (face) {
+      face.style.transition = "none";
+      face.style.transform = "rotate(-8deg)";
+    }
+
+    randomSelect.timers.push(setTimeout(() => {
+      if (token !== randomSelect.token) return;
+      randomSelectBtn.classList.remove("is-pressed");
+      randomSelectBtn.classList.add("is-rolling");
+      if (face) {
+        face.style.transition = "transform 780ms cubic-bezier(0.2, 0.7, 0.2, 1)";
+        face.style.transform = "rotate(712deg)";
+      }
+    }, 120));
+
+    randomSelect.timers.push(setTimeout(() => {
+      if (token !== randomSelect.token) return;
+      randomSelectBtn.classList.remove("is-rolling");
+      if (face) {
+        face.style.transition = "transform 120ms ease-out";
+        face.style.transform = "rotate(-8deg)";
+      }
+    }, 900));
+
+    randomSelect.timers.push(setTimeout(() => {
+      if (token !== randomSelect.token || !randomSelect.active) return;
+      const dist = Math.hypot(restaurant.x - state.camX, restaurant.y - state.camY);
+      const duration = dist < 40 ? 360 : 480;
+      panToRestaurant(restaurant, duration, token, () => {
+        if (token !== randomSelect.token || !randomSelect.active) return;
+        const marker = markerForRestaurant(restaurant);
+        if (marker) marker.classList.add("is-selected");
+        randomSelect.timers.push(setTimeout(() => {
+          finishRandomSelect(restaurant, token, true);
+        }, 220));
+      });
+    }, 1020));
   }
 
   /* ========================================================================
@@ -1012,6 +1226,7 @@
   function closeRestaurantPopup() {
     popupBackdrop.classList.remove("is-open");
     popupBackdrop.setAttribute("aria-hidden", "true");
+    setRandomBusy(false);
     if (state.selectedMarkerEl) {
       state.selectedMarkerEl.classList.remove("is-selected");
       state.selectedMarkerEl = null;
@@ -1051,6 +1266,7 @@
 
       renderMtrStations(stations);
       renderRestaurants(restaurants);
+      randomSelectPool = restaurants;
       updateRestaurantCounter(restaurants.length);
       refineAllLabelPills();
       applyCameraTransform();
@@ -1065,7 +1281,8 @@
       // 若使用者解壓縮 zip 後直接以本機 file:// 雙擊開啟 index.html，自動回退至內建初始資料以便即時預覽；部署至 GitHub Pages 時則一律讀取 data/data.json
       if (window.location.protocol === "file:" && window.HK_FALLBACK_DATA) {
         renderMtrStations(window.HK_FALLBACK_DATA.mtrStations || []);
-        renderRestaurants(window.HK_FALLBACK_DATA.restaurants || []);
+        randomSelectPool = window.HK_FALLBACK_DATA.restaurants || [];
+        renderRestaurants(randomSelectPool);
         refineAllLabelPills();
         applyCameraTransform();
         if (document.fonts && document.fonts.ready) {
